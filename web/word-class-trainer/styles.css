@@ -28,7 +28,7 @@ button { color: inherit; }
 .set-picker span { display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
 select { min-width: 190px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 36px 10px 12px; background: var(--white); color: var(--ink); }
 .button, .icon-button { border: 0; cursor: pointer; }
-.button { min-height: 42px; border-radius: 8px; padding: 0 16px; font-weight: 700; }
+.button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; padding: 0 16px; color: inherit; font-weight: 700; text-decoration: none; }
 .button.ghost { background: transparent; border: 1px solid var(--line); }
 .button.primary { background: var(--ink); color: white; }
 .button.lime { background: var(--lime); color: var(--ink); }
@@ -132,4 +132,6 @@ h2 { margin: 0; font-size: 26px; letter-spacing: -.03em; }
   .stage-intro { align-items: start; flex-direction: column; }
   .progress { width: 100%; text-align: left; }
 }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

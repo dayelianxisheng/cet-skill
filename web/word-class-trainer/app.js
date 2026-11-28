@@ -552,8 +552,10 @@
       showToast("本卷训练记录已清空");
     });
     await loadPresetAnalysis();
+    const requested = new URLSearchParams(location.search).get("set");
+    const requestedExists = DATA.some((item) => String(item.id) === String(requested));
     const last = localStorage.getItem(LAST_SET_KEY);
-    switchSet(last || DATA[0].id);
+    switchSet(requestedExists ? requested : (last || DATA[0].id));
   }
 
   init();
