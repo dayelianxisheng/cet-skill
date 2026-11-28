@@ -269,11 +269,11 @@ const writingPrompts = [
 const $ = (selector) => document.querySelector(selector);
 const nav = $("#templateNav");
 const paragraphsEl = $("#paragraphs");
-const remoteAudio = $("#remoteAudio");
 let currentTemplate = 0;
 let practiceMode = "sentence";
 let templateView = "sentence";
 let queueToken = 0;
+let cancelActiveSpeech = null;
 
 const progress = JSON.parse(localStorage.getItem("cet4-template-progress") || '{"attempts":{},"learned":[],"date":""}');
 const today = new Date().toISOString().slice(0, 10);
@@ -397,20 +397,27 @@ function renderTemplate() {
   });
 }
 
-function renderPracticeTargets() {
+function renderPracticeOptions() {
   const template = templates[currentTemplate];
+  const hidden = $("#referenceText").hidden;
   let options = [];
   if (practiceMode === "sentence") {
     options = getAllSentences(template).map((x, i) => {
       const masked = maskPlaceholders(x.text);
-      return { value: `${x.pi}:${x.si}`, label: `第 ${i + 1} 句 · ${masked.slice(0, 48)}${masked.length > 48 ? "…" : ""}` };
+      const number = `第 ${i + 1} 句`;
+      const label = hidden ? number : `${number} · ${masked.slice(0, 48)}${masked.length > 48 ? "…" : ""}`;
+      return { value: `${x.pi}:${x.si}`, label };
     });
   } else if (practiceMode === "paragraph") {
     options = template.paragraphs.map((p, i) => ({ value: String(i), label: p.label }));
   } else {
     options = [{ value: "all", label: `整篇 · ${template.title}` }];
   }
-  $("#practiceTarget").innerHTML = options.map(o => `<option value="${o.value}">${o.label}</option>`).join("");
+  $("#practiceTarget").replaceChildren(...options.map(({ label, value }) => new Option(label, value)));
+}
+
+function renderPracticeTargets() {
+  renderPracticeOptions();
   updateReference();
 }
 
@@ -580,43 +587,82 @@ function markSpeaking(item, on) {
   if (el) { el.classList.add("speaking"); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
 }
 
-function systemSpeak(text, token) {
+function waitForSpeech(start, stop, timeoutMs) {
   return new Promise(resolve => {
-    if (!("speechSynthesis" in window) || token !== queueToken) return resolve();
-    const u = new SpeechSynthesisUtterance(normalizeForSpeech(text));
-    u.lang = $("#accent").value === "1" ? "en-GB" : "en-US";
-    u.rate = Number($("#rate").value);
-    const voices = speechSynthesis.getVoices();
-    u.voice = voices.find(v => v.lang === u.lang) || voices.find(v => v.lang.startsWith("en")) || null;
-    u.onend = resolve; u.onerror = resolve;
-    speechSynthesis.speak(u);
+    let settled = false;
+    const finish = (played) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cancelActiveSpeech = null;
+      if (!played) stop();
+      resolve(played);
+    };
+    const cancel = () => finish(false);
+    const timer = setTimeout(cancel, timeoutMs);
+    cancelActiveSpeech = cancel;
+    try { start(finish); } catch { cancel(); }
   });
 }
 
-function youdaoSpeak(text, token) {
-  return new Promise((resolve, reject) => {
-    if (token !== queueToken) return resolve();
-    const clean = normalizeForSpeech(text).replace(/[\[\]{}]/g, "");
-    const timeout = setTimeout(() => { remoteAudio.pause(); reject(new Error("timeout")); }, 8000);
-    const done = () => { clearTimeout(timeout); cleanup(); resolve(); };
-    const fail = () => { clearTimeout(timeout); cleanup(); reject(new Error("audio failed")); };
-    const cleanup = () => { remoteAudio.onended = null; remoteAudio.onerror = null; };
-    remoteAudio.onended = done; remoteAudio.onerror = fail;
-    remoteAudio.playbackRate = Number($("#rate").value);
-    remoteAudio.src = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&type=${$("#accent").value}`;
-    remoteAudio.play().catch(fail);
-  });
+function systemSpeak(text, accent, rate, timeoutMs) {
+  if (!("speechSynthesis" in window)) return false;
+  const lang = accent === "1" ? "en-GB" : "en-US";
+  const voices = speechSynthesis.getVoices().filter(voice => /^en\b/i.test(voice.lang));
+  const voice = voices.find(item => item.lang === lang && item.localService)
+    || voices.find(item => item.lang === lang)
+    || voices.find(item => item.localService)
+    || voices[0];
+  if (!voice) return false;
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = voice.lang;
+  utterance.voice = voice;
+  utterance.rate = rate;
+  return waitForSpeech(finish => {
+    utterance.onend = () => finish(true);
+    utterance.onerror = () => finish(false);
+    speechSynthesis.speak(utterance);
+  }, () => speechSynthesis.cancel(), timeoutMs);
+}
+
+function playAudioClip(url, rate, timeoutMs) {
+  const audio = new Audio();
+  return waitForSpeech(finish => {
+    audio.onended = () => finish(true);
+    audio.onerror = () => finish(false);
+    audio.src = url;
+    audio.playbackRate = rate;
+    audio.play().catch(() => finish(false));
+  }, () => {
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+  }, timeoutMs);
 }
 
 async function speakOne(text, token) {
+  const clean = normalizeForSpeech(text);
+  const clip = typeof templateAudio === "undefined" ? null : templateAudio.get(clean);
+  const rate = Number($("#rate").value);
+  const accent = $("#accent").value;
   const source = $("#voiceSource").value;
-  if (source !== "system") {
-    try { await youdaoSpeak(text, token); return; }
-    catch (error) {
-      if (source === "youdao") setAudioStatus("有道连接失败，已切换系统语音", true);
-    }
+  const timeoutMs = Math.max(8000, clean.length * 120 / rate + 5000);
+  const system = () => systemSpeak(clean, accent, rate, timeoutMs);
+  const youdao = () => playAudioClip(
+    `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&type=${accent}`, rate, timeoutMs
+  );
+  const local = () => playAudioClip(`./audio/${clip}`, rate, timeoutMs);
+  const sources = source === "youdao" ? [youdao, system] : source === "system" ? [system] : [system, youdao];
+  if (clip) {
+    if (source === "auto" && accent === "2") sources.unshift(local);
+    else sources.push(local);
   }
-  await systemSpeak(text, token);
+  for (const play of sources) {
+    if (token !== queueToken) return false;
+    if (await play()) return true;
+  }
+  return false;
 }
 
 async function playQueue(items) {
@@ -625,15 +671,20 @@ async function playQueue(items) {
   setAudioStatus(`正在朗读 · ${items.length} 句`, true);
   for (let i = 0; i < items.length && token === queueToken; i += 1) {
     markSpeaking(items[i], true);
-    await speakOne(items[i].text, token);
+    if (!(await speakOne(items[i].text, token))) {
+      if (token === queueToken) {
+        markSpeaking({}, false);
+        setAudioStatus(`第 ${i + 1} 句播放失败，请重试或切换声音来源`);
+      }
+      return;
+    }
   }
   if (token === queueToken) { markSpeaking({}, false); setAudioStatus("朗读完成"); }
 }
 
 function stopAudio() {
   queueToken += 1;
-  remoteAudio.pause(); remoteAudio.removeAttribute("src");
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  cancelActiveSpeech?.();
   markSpeaking({}, false); setAudioStatus("朗读已停止");
 }
 
@@ -693,10 +744,24 @@ $("#typingInput").addEventListener("input", updateTypingMeta);
 $("#checkAnswer").addEventListener("click", checkAnswer);
 $("#clearAnswer").addEventListener("click", () => { $("#typingInput").value = ""; $("#result").hidden = true; updateTypingMeta(); $("#typingInput").focus(); });
 $("#togglePrompt").addEventListener("click", () => {
-  const hidden = $("#referenceText").classList.toggle("hidden-text");
-  $("#togglePrompt").textContent = hidden ? "显示原文" : "隐藏原文";
+  const reference = $("#referenceText");
+  const hide = !reference.hidden;
+  const target = $("#practiceTarget").value;
+  reference.hidden = hide;
+  paragraphsEl.hidden = hide;
+  $("#recallHint").hidden = !hide;
+  if (hide) $("#result").hidden = true;
+  $("#togglePrompt").textContent = hide ? "显示原文" : "隐藏原文";
+  renderPracticeOptions();
+  $("#practiceTarget").value = target;
 });
-$("#listenPrompt").addEventListener("click", () => playQueue([{ text: getPracticeText() }]));
+$("#listenPrompt").addEventListener("click", () => {
+  const target = $("#practiceTarget").value;
+  const items = getAllSentences().filter(({ pi, si }) =>
+    practiceMode === "template" || (practiceMode === "paragraph" ? String(pi) === target : `${pi}:${si}` === target)
+  );
+  playQueue(items.map(({ text }) => ({ text: replacePlaceholdersWithXx(text) })));
+});
 $("#toggleTemplateView").addEventListener("click", () => {
   stopAudio();
   templateView = templateView === "sentence" ? "merged" : "sentence";
@@ -711,5 +776,6 @@ $("#playAllTemplates").addEventListener("click", () => {
 $("#playAllPhrases").addEventListener("click", () => playQueue(phrases.map(({ text }) => ({ text }))));
 $("#rate").addEventListener("input", e => $("#rateValue").textContent = `${Number(e.target.value).toFixed(2)}×`);
 window.addEventListener("beforeunload", stopAudio);
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
 
 renderPhrases(); render(); initPromptBank(); updateStats(); saveProgress();

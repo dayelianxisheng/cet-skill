@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10251f">
   <meta name="description" content="CET-4 写作模板分句朗读与打字记忆训练">
   <title>CET-4 模板记忆训练</title>
-  <link rel="stylesheet" href="./styles.css?v=template-view-toggle-20261128">
+  <link rel="stylesheet" href="./styles.css?v=recall-visibility-20261128">
 </head>
 <body>
   <header class="topbar">
@@ -58,7 +58,7 @@
           <div class="controls">
             <label>声音来源
               <select id="voiceSource">
-                <option value="auto">自动（有道优先）</option>
+                <option value="auto">自动（优先内置音频）</option>
                 <option value="youdao">有道在线发音</option>
                 <option value="system">浏览器系统语音</option>
               </select>
@@ -148,11 +148,12 @@
               <select id="practiceTarget"></select>
             </label>
             <button class="mini-button" id="listenPrompt" type="button">🔊 听一遍</button>
-            <button class="mini-button" id="togglePrompt" type="button">隐藏原文</button>
+            <button class="mini-button" id="togglePrompt" aria-controls="paragraphs referenceText" type="button">隐藏原文</button>
           </div>
 
           <div class="recall-card">
             <div class="reference" id="referenceText"></div>
+            <div class="recall-hint" id="recallHint" hidden>原文已隐藏，可以开始默写。</div>
             <div class="placeholder-rule"><span aria-hidden="true">[____]</span><strong>输入 xx</strong><small>每个方括号占位符只算一个 xx</small></div>
             <textarea id="typingInput" spellcheck="false" autocomplete="off" placeholder="在这里输入英文模板，遇到 [____] 请写 xx……"></textarea>
             <div class="typing-meta">
@@ -174,10 +175,10 @@
 
   <footer>
     <p>Template Lab · 进度保存在当前浏览器</p>
-    <p>有道发音为非官方公开端点，失败时自动切换系统语音。</p>
+    <p>模板内置美音。英音由系统语音或有道提供，失败时可回退到内置美音。</p>
   </footer>
 
-  <audio id="remoteAudio" preload="none"></audio>
-  <script src="./app.js?v=template-view-toggle-20261128"></script>
+  <script src="./audio/template-audio.js"></script>
+  <script src="./app.js?v=recall-visibility-20261128"></script>
 </body>
 </html>

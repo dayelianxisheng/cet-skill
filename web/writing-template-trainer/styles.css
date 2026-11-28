@@ -100,6 +100,7 @@ input[type="range"] { display: block; width: 120px; margin-top: 9px; accent-colo
 .button.secondary, .button.ghost, .mini-button { color: var(--accent); background: white; }
 
 .paragraphs { display: grid; gap: 12px; margin-top: 14px; }
+.paragraphs[hidden] { display: none; }
 .paragraph-card { overflow: hidden; }
 .paragraph-title { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--soft); border-bottom: 1px solid var(--line); }
 .paragraph-title strong { font-size: .92rem; }
@@ -197,7 +198,7 @@ input[type="range"] { display: block; width: 120px; margin-top: 9px; accent-colo
 .prompt-bar select { width: 100%; }
 .recall-card { margin-top: 12px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .reference { min-height: 72px; padding: 15px 16px; background: var(--soft); color: var(--accent); font-family: Georgia, serif; white-space: pre-wrap; }
-.reference.hidden-text { filter: blur(7px); user-select: none; }
+.recall-hint { padding: 12px 16px; color: var(--accent); background: var(--accent-soft); font-size: .9rem; }
 .placeholder-rule { display: flex; align-items: center; gap: 9px; padding: 9px 16px; border-top: 1px solid var(--line); background: #fff; color: var(--muted); font-size: .82rem; }
 .placeholder-rule span, .placeholder-rule strong { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 .placeholder-rule span { padding: 2px 7px; border-radius: 4px; background: var(--soft); color: var(--accent); }

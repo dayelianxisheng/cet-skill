@@ -18,7 +18,9 @@ async function init() {
     if (!response.ok) throw new Error("题库文件读取失败");
     corpus = await response.json();
     populatePassageSelect();
-    selectDefaultPassage();
+    const initial = initialQuestion();
+    currentPassageIndex = initial.passageIndex;
+    currentQuestionIndex = initial.questionIndex;
     renderAll();
   } catch (error) {
     dom.datasetStats.textContent = "题库载入失败，请刷新页面";
@@ -36,24 +38,19 @@ function cacheDom() {
     "optionsDetails", "optionsList", "clearOptionMarksButton",
     "locatorSentenceButton", "evidenceList", "propositionInput",
     "answerLocked", "answerRevealed", "revealAnswerButton", "answerLetter", "answerText",
-    "previousButton", "completeButton", "toast"
+    "previousPassageButton", "nextPassageButton", "completeButton", "toast"
   ].forEach((id) => { dom[id] = document.getElementById(id); });
 }
 
 function bindEvents() {
   dom.passageSelect.addEventListener("change", () => {
-    currentPassageIndex = Number(dom.passageSelect.value);
-    currentQuestionIndex = 0;
-    hideArticleToolbar();
-    renderAll();
+    goToQuestion({ passageIndex: Number(dom.passageSelect.value), questionIndex: 0 });
   });
   dom.modeSelect.addEventListener("change", applyMode);
   dom.questionNav.addEventListener("click", (event) => {
     const button = event.target.closest("[data-question-index]");
     if (!button) return;
-    currentQuestionIndex = Number(button.dataset.questionIndex);
-    hideArticleToolbar();
-    renderAll();
+    goToQuestion({ passageIndex: currentPassageIndex, questionIndex: Number(button.dataset.questionIndex) });
   });
 
   dom.articleBody.addEventListener("mouseup", captureArticleSelection);
@@ -81,7 +78,8 @@ function bindEvents() {
   dom.propositionInput.addEventListener("input", () => updateCurrent({ proposition: dom.propositionInput.value }));
   dom.clearEvidenceButton.addEventListener("click", clearEvidence);
   dom.revealAnswerButton.addEventListener("click", revealAnswer);
-  dom.previousButton.addEventListener("click", previousQuestion);
+  dom.previousPassageButton.addEventListener("click", () => goToQuestion(adjacentPassage(-1)));
+  dom.nextPassageButton.addEventListener("click", () => goToQuestion(adjacentPassage(1)));
   dom.completeButton.addEventListener("click", completeAndNext);
   dom.exportButton.addEventListener("click", exportProgress);
   dom.importInput.addEventListener("change", importProgress);
@@ -114,7 +112,10 @@ function loadState() {
     return { version: 2, records: {} };
   }
 }
-function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function saveState() {
+  state.lastQuestionKey = recordKey();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
 function updateCurrent(patch) {
   Object.assign(record(), patch);
   saveState();
@@ -138,17 +139,35 @@ function populatePassageSelect() {
   const range = `${Math.min(...years)}–${Math.max(...years)}`;
   dom.datasetStats.textContent = `${range} · ${corpus.meta.passageCount} 篇去重文章 · ${corpus.meta.questionCount} 道题`;
 }
-function selectDefaultPassage() {
+function findQuestionPosition(key) {
+  if (typeof key !== "string") return null;
+  const [passageId, questionId] = key.split(":");
+  const passageIndex = corpus.passages.findIndex(item => item.id === passageId);
+  if (passageIndex < 0) return null;
+  const questionIndex = corpus.passages[passageIndex].questions.findIndex(item => item.id === questionId);
+  return questionIndex < 0 ? null : { passageIndex, questionIndex };
+}
+
+function initialQuestion() {
+  const last = findQuestionPosition(state.lastQuestionKey);
+  if (last) return last;
+  // Older progress exports preserve record insertion order but have no resume position.
+  for (const [key, saved] of Object.entries(state.records).reverse()) {
+    if (!saved?.completed && !hasWork(saved)) continue;
+    const position = findQuestionPosition(key);
+    if (position) return position;
+  }
   const preferred = corpus.passages.findIndex((item) => item.year === 2024 && item.month === 12 && item.set === 2 && item.passage === 1);
-  currentPassageIndex = preferred >= 0 ? preferred : 0;
-  dom.passageSelect.value = String(currentPassageIndex);
+  return { passageIndex: preferred >= 0 ? preferred : 0, questionIndex: 0 };
 }
 
 function renderAll() {
+  dom.passageSelect.value = String(currentPassageIndex);
   renderArticle();
   renderNav();
   renderQuestion();
   renderProgress();
+  renderPagination();
   applyMode();
 }
 
@@ -523,10 +542,46 @@ function revealAnswer() {
   renderQuestion();
   showToast(record().selectedAnswer === question().answer.label ? "选择正确" : "请回到原文核对选项");
 }
-function previousQuestion() {
-  currentQuestionIndex = currentQuestionIndex > 0 ? currentQuestionIndex - 1 : passage().questions.length - 1;
-  hideArticleToolbar(); renderAll();
+function adjacentPassage(step) {
+  const passageIndex = currentPassageIndex + step;
+  return corpus.passages[passageIndex] ? { passageIndex, questionIndex: 0 } : null;
 }
+
+function nextQuestion() {
+  const questionIndex = currentQuestionIndex + 1;
+  return questionIndex < passage().questions.length
+    ? { passageIndex: currentPassageIndex, questionIndex }
+    : adjacentPassage(1);
+}
+
+function goToQuestion(target) {
+  if (!target) return;
+  const changedPassage = target.passageIndex !== currentPassageIndex;
+  currentPassageIndex = target.passageIndex;
+  currentQuestionIndex = target.questionIndex;
+  clearBrowserSelection();
+  hideArticleToolbar();
+  dom.articleBody.classList.remove("awaiting-sentence");
+  renderAll();
+  if (changedPassage) dom.articleBody.scrollTop = 0;
+  saveState();
+}
+
+function renderPagination() {
+  const previous = adjacentPassage(-1);
+  const next = adjacentPassage(1);
+  for (const [button, target] of [[dom.previousPassageButton, previous], [dom.nextPassageButton, next]]) {
+    button.disabled = !target;
+    if (target) {
+      const item = corpus.passages[target.passageIndex];
+      button.title = `${item.year} 年 ${item.month} 月第 ${item.set} 套 · Passage ${item.passage}`;
+    } else {
+      button.removeAttribute("title");
+    }
+  }
+  dom.completeButton.textContent = nextQuestion() ? "完成并进入下一题" : "完成本题";
+}
+
 function completeAndNext() {
   const saved = record();
   const missing = [];
@@ -534,10 +589,15 @@ function completeAndNext() {
   if (!saved.evidence.length) missing.push("文章证据");
   if (!saved.selectedAnswer) missing.push("最终选项");
   saved.completed = true;
-  saveState();
   showToast(missing.length ? `已完成；可补：${missing.join("、")}` : "本题训练已完成");
-  if (currentQuestionIndex < passage().questions.length - 1) currentQuestionIndex += 1;
-  hideArticleToolbar(); renderAll();
+  const next = nextQuestion();
+  if (next) goToQuestion(next);
+  else {
+    saveState();
+    renderProgress();
+    renderNav();
+    renderStatus();
+  }
 }
 
 function applyMode() {
@@ -558,7 +618,7 @@ function shorten(value) { return value.length > 54 ? `${value.slice(0, 54)}…` 
 function makeId() { return crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`; }
 
 function exportProgress() {
-  const payload = { ...state, exportedAt: new Date().toISOString(), corpus: corpus.meta };
+  const payload = { ...state, lastQuestionKey: recordKey(), exportedAt: new Date().toISOString(), corpus: corpus.meta };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -572,8 +632,9 @@ async function importProgress(event) {
   try {
     const imported = JSON.parse(await file.text());
     if (imported.version !== 2 || !imported.records) throw new Error("请导入新版训练记录");
-    state = { version: 2, records: imported.records };
-    saveState(); renderAll(); showToast("训练记录已导入");
+    state = { version: 2, records: imported.records, lastQuestionKey: imported.lastQuestionKey };
+    goToQuestion(initialQuestion());
+    showToast("训练记录已导入");
   } catch (error) { showToast(`导入失败：${error.message}`); }
   finally { event.target.value = ""; }
 }

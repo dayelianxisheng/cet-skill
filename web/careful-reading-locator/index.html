@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="CET-4 仔细阅读定位训练工具" />
     <title>CET-4 仔细阅读定位训练</title>
-    <link rel="stylesheet" href="styles.css?v=2014-2026-150-underlines" />
+    <link rel="stylesheet" href="styles.css?v=question-navigation" />
   </head>
   <body>
     <div class="app-shell">
@@ -130,15 +130,16 @@
             </div>
           </section>
 
-          <div class="footer-actions">
-            <button id="previousButton" class="button button-ghost" type="button">上一题</button>
+          <nav class="footer-actions" aria-label="练习导航">
+            <button id="previousPassageButton" class="button button-ghost" type="button" disabled>上一篇</button>
+            <button id="nextPassageButton" class="button button-ghost" type="button" disabled>下一篇</button>
             <button id="completeButton" class="button button-dark" type="button">完成并进入下一题</button>
-          </div>
+          </nav>
         </section>
       </main>
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="app.js?v=2014-2026-150-underlines" defer></script>
+    <script src="app.js?v=passage-navigation-resume" defer></script>
   </body>
 </html>
