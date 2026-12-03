@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="CET-4 仔细阅读定位训练工具" />
     <title>CET-4 仔细阅读定位训练</title>
-    <link rel="stylesheet" href="styles.css?v=question-navigation" />
+    <link rel="stylesheet" href="styles.css?v=reading-demonstration-clues" />
   </head>
   <body>
     <div class="app-shell">
@@ -69,12 +69,37 @@
           </div>
           <div class="legend">
             <span><i class="legend-current"></i>当前题证据</span>
-            <span><i class="legend-other"></i>其他题证据</span>
+            <span class="legend-other-label"><i class="legend-other"></i>其他题证据</span>
           </div>
         </section>
 
         <section class="training-panel panel">
           <nav class="question-nav" id="questionNav" aria-label="题目导航"></nav>
+
+          <section class="demonstration-panel" id="demonstrationPanel" aria-label="本篇复盘示范" hidden>
+            <div class="demonstration-heading">
+              <strong>本篇复盘</strong>
+              <button class="button button-small button-ghost" id="openDemonstrationButton" type="button">看复盘示范</button>
+              <button class="button button-small button-ghost" id="closeDemonstrationButton" type="button" hidden>看我的作答</button>
+            </div>
+            <div id="demonstrationSteps" hidden>
+              <nav class="demonstration-steps" aria-label="示范步骤">
+                <button type="button" data-demonstration-step="0">题干画线</button>
+                <button type="button" data-demonstration-step="1">定位句</button>
+                <button type="button" data-demonstration-step="2">原文证据</button>
+                <button type="button" data-demonstration-step="3">画选项并作答</button>
+              </nav>
+              <table id="demonstrationMatches" class="demonstration-matches" aria-label="原文和选项的划线对照" hidden>
+                <thead><tr><th scope="col">原文划线</th><th scope="col">选项划线</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <p id="demonstrationNote" class="demonstration-note" aria-live="polite"></p>
+              <div class="demonstration-actions">
+                <button class="button button-small button-ghost" id="showDemonstrationEvidenceButton" type="button" hidden>查看原文标记</button>
+                <button class="button button-small demonstration-next" id="nextDemonstrationButton" type="button">下一步</button>
+              </div>
+            </div>
+          </section>
 
           <div class="question-card">
             <div class="question-number-row">
@@ -140,6 +165,6 @@
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="app.js?v=passage-navigation-resume" defer></script>
+    <script src="app.js?v=reading-demonstration-clues" defer></script>
   </body>
 </html>

@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "passageId": "e0a1cd1b5249",
+  "questions": {
+    "201912151": {
+      "stem": [
+        "scientists",
+        "raise money online"
+      ],
+      "locator": {
+        "paragraph": 2,
+        "text": "Scientists have tried to tap Internet donors"
+      },
+      "evidence": [
+        {
+          "paragraph": 2,
+          "text": "mixed success"
+        },
+        {
+          "paragraph": 2,
+          "text": "more than twice their goals"
+        },
+        {
+          "paragraph": 2,
+          "text": "fallen short of reaching even modest targets"
+        }
+      ],
+      "optionMarks": {
+        "B": [
+          "mixed",
+          "fundraising strategies"
+        ],
+        "C": [
+          "Not all",
+          "achieved",
+          "anticipated goals"
+        ]
+      },
+      "answer": "C",
+      "matches": [
+        {"source":"fallen short","option":"Not all"},
+        {"source":"their goals","option":"anticipated goals"}
+      ],
+      "notes": [
+        "划 `scientists` 和 `raise money online`，先锁人物和动作。",
+        "P2 命中 `Scientists` 和 `Internet donors`。看见 `mixed success`，读下一句的两组结果。",
+        "沿 `Some … but others` 找两边。圈后半边的 `fallen short` 和目标词。",
+        "B 用了 `mixed`，它修饰的是 `strategies`。原文 `mixed` 修饰 `success`。"
+      ]
+    },
+    "201912152": {
+      "stem": [
+        "purpose",
+        "Mike Schafer"
+      ],
+      "locator": {
+        "paragraph": 3,
+        "text": "Mike Schafer"
+      },
+      "evidence": [
+        {
+          "paragraph": 3,
+          "text": "To determine"
+        },
+        {
+          "paragraph": 3,
+          "text": "separates science crowdfunding triumphs from failures"
+        },
+        {
+          "paragraph": 3,
+          "text": "examined the content"
+        }
+      ],
+      "optionMarks": {
+        "A": [
+          "create",
+          "attractive content"
+        ],
+        "B": [
+          "identify reasons",
+          "different outcomes"
+        ]
+      },
+      "answer": "B",
+      "matches": [
+        {"source":"To determine","option":"identify reasons"},
+        {"source":"triumphs from failures","option":"different outcomes"}
+      ],
+      "notes": [
+        "划 `Mike Schafer` 定位。`purpose` 要读目的。",
+        "P3 命中人名。往句首找 `To determine`，先读这个结构。",
+        "圈 `To determine` 和 `triumphs from failures`。看到主句谓语 `examined` 就知道那里转到了方法。",
+        "A 的 `create` 找不到依据。原文的 `examined` 是对网页做过的动作。"
+      ]
+    },
+    "201912153": {
+      "stem": [
+        "trait",
+        "success"
+      ],
+      "locator": {
+        "paragraph": 4,
+        "text": "Four traits stood out"
+      },
+      "evidence": [
+        {
+          "paragraph": 4,
+          "text": "engage with potential donors"
+        },
+        {
+          "paragraph": 4,
+          "text": "answered questions"
+        },
+        {
+          "paragraph": 4,
+          "text": "fared better"
+        }
+      ],
+      "optionMarks": {
+        "B": [
+          "interaction",
+          "prospective donors"
+        ],
+        "D": [
+          "The value",
+          "proposed project"
+        ]
+      },
+      "answer": "B",
+      "matches": [
+        {"source":"engage with","option":"interaction"},
+        {"source":"potential donors","option":"prospective donors"}
+      ],
+      "notes": [
+        "划 `trait` 和 `success`。用 `trait` 找列举。",
+        "P4 的 `Four traits` 只确定段落，沿 `For one`、`For another` 往后扫。",
+        "看到 `engage with potential donors`。同句 `fared better` 给出结果，圈前面的关系。",
+        "D 的 `The value` 在这条证据里找不到对应。B 的动作和对象都能对上。"
+      ]
+    },
+    "201912154": {
+      "stem": [
+        "financial targets"
+      ],
+      "locator": {
+        "paragraph": 4,
+        "text": "The more money a project sought"
+      },
+      "evidence": [
+        {
+          "paragraph": 4,
+          "text": "a small amount of money"
+        },
+        {
+          "paragraph": 4,
+          "text": "The more money"
+        },
+        {
+          "paragraph": 4,
+          "text": "the lower the chance"
+        }
+      ],
+      "optionMarks": {
+        "A": [
+          "small",
+          "successful"
+        ],
+        "B": [
+          "actual needs"
+        ],
+        "D": [
+          "ambitious",
+          "gain notice"
+        ]
+      },
+      "answer": "A",
+      "matches": [
+        {"source":"a small amount of money","option":"small"}
+      ],
+      "notes": [
+        "划 `financial targets`。找目标金额和达成概率这两个量。",
+        "P4 末句同时出现 `money` 和 `chance`。往前扫有没有指出目标该定多大。",
+        "圈 `a small amount of money`。再用 `the more … the lower` 核对比较方向。",
+        "B 的 `actual needs` 是新标准。原文只给了金额与成功率的比较。"
+      ]
+    },
+    "201912155": {
+      "stem": [
+        "motivates",
+        "donate"
+      ],
+      "locator": {
+        "paragraph": 5,
+        "text": "people give because"
+      },
+      "evidence": [
+        {
+          "paragraph": 5,
+          "text": "feel a connection to the person"
+        },
+        {
+          "paragraph": 5,
+          "text": "doing the fundraising"
+        },
+        {
+          "paragraph": 5,
+          "text": "not necessarily to the science"
+        }
+      ],
+      "optionMarks": {
+        "B": [
+          "cause of science"
+        ],
+        "D": [
+          "feeling of connection",
+          "scientists themselves"
+        ]
+      },
+      "answer": "D",
+      "matches": [
+        {"source":"feel a connection to the person","option":"feeling of connection"}
+      ],
+      "notes": [
+        "划 `motivates`、`donate`。遇到 `people give` 就找它后面的原因词。",
+        "P5 的 `people give because` 同时对上动作和问点。",
+        "先圈 `because` 后的 `connection`，再留住末尾 `not necessarily` 的范围。",
+        "B 捡到了 `science`，跳过了它前面的 `not necessarily`。"
+      ]
+    }
+  }
+}

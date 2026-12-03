@@ -39,7 +39,7 @@ h1 { margin: 0; font-size: clamp(48px,7vw,88px); line-height: .94; letter-spacin
 .roulette-label small { margin-top: 4px; color: var(--muted); font-size: 11px; }
 .roulette-pointer { position: absolute; z-index: 4; top: -8px; width: 0; height: 0; border-left: 17px solid transparent; border-right: 17px solid transparent; border-top: 38px solid var(--orange); filter: drop-shadow(0 3px 1px rgba(16,42,46,.25)); }
 .roulette-spin { position: relative; z-index: 3; display: grid; place-items: center; width: 92px; height: 92px; border: 7px solid var(--white); border-radius: 50%; background: var(--ink); color: white; cursor: pointer; font-weight: 900; box-shadow: 0 5px 18px rgba(16,42,46,.25); }
-.roulette-spin:disabled { cursor: wait; opacity: .78; }
+.roulette-spin:disabled { cursor: default; opacity: .78; }
 .decision-panel { display: grid; gap: 28px; }
 .current-card { padding: 20px; border-left: 5px solid var(--lime); background: #f2f4ef; }
 .current-card span, .current-card strong { display: block; }
@@ -53,9 +53,13 @@ h1 { margin: 0; font-size: clamp(48px,7vw,88px); line-height: .94; letter-spacin
 .candidate small { margin-top: 4px; color: var(--muted); }
 .candidate span { margin-top: 7px; color: #8b5d26; font-size: 12px; }
 .candidate.ready span { color: var(--green); }
+.candidate.drawn { border-color: #c6d1ca; background: #f0f3ee; }
+.candidate.drawn span { color: #41554a; font-weight: 750; }
+.candidate.drawn a { margin-inline-start: 8px; color: var(--green); }
 .result { min-height: 58px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.6; }
 .result strong { display: block; color: var(--green); font-size: 25px; }
 .result span { display: block; font-size: 15px; }
+.result .daily-note { margin-top: 6px; color: var(--green); font-size: 13px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 820px) {

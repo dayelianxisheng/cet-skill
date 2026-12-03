@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="从 CET-4 听力、作文、阅读和翻译等题型中随机选择下一项练习。">
   <title>CET-4 下一题型转盘</title>
-  <link rel="stylesheet" href="styles.css?v=type-roulette-20261128">
+  <link rel="stylesheet" href="styles.css?v=daily-types">
 </head>
 <body>
   <header class="topbar">
@@ -20,7 +20,7 @@
     <section class="intro">
       <p class="eyebrow">NEXT QUESTION ROULETTE</p>
       <h1>下一题型，<br>交给转盘。</h1>
-      <p>覆盖四级作文、听力、选词填空、长篇阅读、仔细阅读和翻译。每次随机决定一个专项。</p>
+      <p>每天抽齐四级六个题型。抽中的题型当天锁定，转盘只从剩下的题型里选。</p>
     </section>
 
     <section class="game" aria-labelledby="gameTitle">
@@ -35,22 +35,22 @@
 
       <div class="decision-panel">
         <div class="current-card">
-          <span>本轮范围</span>
-          <strong>四级六大题型</strong>
+          <span>今日已抽</span>
+          <strong id="drawProgress">0 / 6</strong>
         </div>
         <div>
           <p class="eyebrow">题型列表</p>
-          <div id="candidateList" class="candidate-list" aria-label="可选题型"></div>
+          <div id="candidateList" class="candidate-list" aria-label="题型及今日抽签状态"></div>
         </div>
-        <p id="result" class="result" role="status" aria-live="polite">点击转盘中央的“开始”，决定下一项练习。</p>
+        <p id="result" class="result" role="status" aria-live="polite" tabindex="-1">点击「开始」抽一个题型。</p>
         <div class="actions">
-          <button id="spinAgainBtn" class="button ghost" type="button" hidden>再转一次</button>
           <a id="acceptBtn" class="button primary" href="#" hidden>进入训练</a>
+          <button id="resetDrawBtn" class="button ghost" type="button" hidden>重置今日抽签</button>
         </div>
       </div>
     </section>
   </main>
 
-  <script src="app.js?v=type-roulette-20261128"></script>
+  <script src="app.js?v=daily-types-translation"></script>
 </body>
 </html>

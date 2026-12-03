@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "passageId": "c5b59b7fcdf4",
+  "questions": {
+    "101": {
+      "stem": [
+        "reverse graffiti"
+      ],
+      "locator": {
+        "paragraph": 1,
+        "text": "a practice known as reverse graffiti"
+      },
+      "evidence": [
+        {
+          "paragraph": 1,
+          "text": "dirty surfaces"
+        },
+        {
+          "paragraph": 1,
+          "text": "the image is made by cleaning away the dirt"
+        }
+      ],
+      "optionMarks": {
+        "A": [
+          "uses paint"
+        ],
+        "D": [
+          "turns dirty walls",
+          "artistic works"
+        ]
+      },
+      "answer": "D",
+      "matches": [
+        {
+          "source": "dirty surfaces",
+          "option": "dirty walls"
+        },
+        {
+          "source": "the image is made",
+          "option": "artistic works"
+        }
+      ],
+      "notes": [
+        "划 `reverse graffiti`。回文只找这项活动的做法。",
+        "P1 命中名字后，扫到 `the same principle` 再停。",
+        "圈 `dirty surfaces` 和 `cleaning away the dirt`。先记住制作动作。",
+        "A 的 `uses paint` 把工具换了。原文的关键是 `cleaning away`。"
+      ]
+    },
+    "102": {
+      "stem": [
+        "artists",
+        "try to do"
+      ],
+      "locator": {
+        "paragraph": 1,
+        "text": "all artists share a common aim"
+      },
+      "evidence": [
+        {
+          "paragraph": 1,
+          "text": "to draw attention"
+        },
+        {
+          "paragraph": 1,
+          "text": "the pollution in our cities"
+        }
+      ],
+      "optionMarks": {
+        "B": [
+          "Beautify"
+        ],
+        "C": [
+          "Raise public awareness",
+          "environmental pollution"
+        ]
+      },
+      "answer": "C",
+      "matches": [
+        {
+          "source": "to draw attention",
+          "option": "Raise public awareness"
+        },
+        {
+          "source": "the pollution in our cities",
+          "option": "environmental pollution"
+        }
+      ],
+      "notes": [
+        "划 `artists` 和 `try to do`。问的是他们想达到的目的。",
+        "P1 扫到 `all artists`，跟到冒号前的 `common aim`。",
+        "圈冒号后的 `draw attention` 和 `pollution`。",
+        "B 的 `Beautify` 贴合活动表面，跟 `common aim` 后面的动词对不上。"
+      ]
+    },
+    "103": {
+      "stem": [
+        "Alexandre Orion"
+      ],
+      "locator": {
+        "paragraph": 2,
+        "text": "Brazilian artist, Alexandre Orion"
+      },
+      "evidence": [
+        {
+          "paragraph": 2,
+          "text": "transport tunnels"
+        },
+        {
+          "paragraph": 2,
+          "text": "wall painting"
+        }
+      ],
+      "optionMarks": {
+        "A": [
+          "good at",
+          "white skulls"
+        ],
+        "B": [
+          "chose tunnels",
+          "graffiti art"
+        ]
+      },
+      "answer": "B",
+      "matches": [
+        {
+          "source": "transport tunnels",
+          "option": "chose tunnels"
+        },
+        {
+          "source": "wall painting",
+          "option": "graffiti art"
+        }
+      ],
+      "notes": [
+        "划 `Alexandre Orion`。扫到他首次出现的位置，看他实际做了什么。",
+        "P2 首句命中人名，读紧接着的 `turned` 和地点。",
+        "圈 `transport tunnels` 和 `wall painting`，保留地点和行为。",
+        "A 的 `white skulls` 是画的内容。原文没说他 `good at`。"
+      ]
+    },
+    "104": {
+      "stem": [
+        "Leeds City Council",
+        "imply"
+      ],
+      "locator": {
+        "paragraph": 3,
+        "text": "Leeds City Council said"
+      },
+      "evidence": [
+        {
+          "paragraph": 3,
+          "text": "clean up his act"
+        },
+        {
+          "paragraph": 3,
+          "text": "by making all property he had cleaned dirty again"
+        }
+      ],
+      "optionMarks": {
+        "A": [
+          "absurd"
+        ],
+        "D": [
+          "sensible"
+        ]
+      },
+      "answer": "A",
+      "matches": [
+        {
+          "source": "by making all property he had cleaned dirty again",
+          "option": "absurd"
+        }
+      ],
+      "notes": [
+        "划 `Leeds City Council` 定位。`imply` 要找作者怎么看这个决定。",
+        "P3 先找到议会的话。引语结束后，看作者接的反问。",
+        "圈同一个对象上的 `cleaned` 和 `dirty again`。动作反着来，判断语气方向。",
+        "A 和 D 的方向相反。作者用 `dirty again` 反问，排掉正向的 `sensible`。"
+      ]
+    },
+    "105": {
+      "stem": [
+        "Sao Paulo",
+        "city officials",
+        "handle"
+      ],
+      "locator": {
+        "paragraph": 4,
+        "text": "The city officials then decided"
+      },
+      "evidence": [
+        {
+          "paragraph": 4,
+          "text": "could find nothing to charge him with"
+        },
+        {
+          "paragraph": 4,
+          "text": "take drastic action"
+        },
+        {
+          "paragraph": 4,
+          "text": "cleaned the whole tunnel"
+        },
+        {
+          "paragraph": 4,
+          "text": "every tunnel in Sao Paulo"
+        }
+      ],
+      "optionMarks": {
+        "A": [
+          "made him clean"
+        ],
+        "B": [
+          "drastic action",
+          "ban all reverse graffiti"
+        ],
+        "D": [
+          "made it impossible",
+          "practice his art"
+        ]
+      },
+      "answer": "D",
+      "matches": [
+        {
+          "source": "every tunnel in Sao Paulo",
+          "option": "made it impossible"
+        }
+      ],
+      "notes": [
+        "划地名和 `city officials`，`handle` 要找当局做过的动作。",
+        "P4 命中 `city officials`。`take drastic action` 只给出动作力度，往下一句找做了什么。",
+        "对上主语 `They` 和谓语 `cleaned`，圈 `every tunnel`。回看第 46 题，画画需要 `dirt`。",
+        "B 的 `drastic action` 是原词，但 `ban` 找不到动作依据。D 对应清掉了所有隧道里的作画条件。"
+      ]
+    }
+  }
+}

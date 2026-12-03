@@ -9,5 +9,9 @@ data/careful_reading_articles.json
 data/careful_reading_evidence_recovery.json
 data/careful_reading_locator_rows.json
 
+# Local full-data Markdown exports for private upload; may contain authorized
+# exam text and unlicensed third-party lexical data. Never push these files.
+exports/
+
 __pycache__/
 *.pyc

@@ -1,0 +1,1581 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>四级翻译 · 真题短语练习</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3efe5;
+      --card: #fffcf4;
+      --ink: #16372f;
+      --muted: #54665b;
+      --line: #d6dbcc;
+      --green: #174c3c;
+      --tint: #e5efe6;
+      --amber: #f0d895;
+      --bad: #874436;
+      --serif: "Noto Serif CJK SC", "Songti SC", SimSun, Georgia, serif;
+      --sans: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { min-height: 100%; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.65 var(--sans); }
+    button, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .48; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid #967237; outline-offset: 3px; }
+    .shell { max-width: 1080px; padding: 0 30px; margin: 0 auto; }
+    .top {
+      border-bottom: 1px solid var(--line);
+      padding-block: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      font-size: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; }
+    .brand:before { content: ""; display: block; width: 13px; height: 13px; background: var(--green); border: 3px solid var(--amber); border-radius: 3px; }
+    .top a { color: var(--muted); text-underline-offset: 3px; }
+    .intro { padding: 42px 0 24px; }
+    h1 { margin: 0; font: 800 clamp(30px, 5vw, 53px)/1.16 var(--serif); letter-spacing: -.04em; }
+    .intro p { margin: 12px 0 0; color: var(--muted); }
+    .mode-bar { margin-top: 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mode-bar [aria-pressed="true"] { color: #fffaf1; background: var(--green); border-color: var(--green); }
+    .mode-bar [aria-pressed="true"]:hover { background: #103c2f; }
+    .passage-select { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-weight: 750; }
+    .passage-select select { max-width: 100%; min-height: 40px; padding: 6px 9px; color: var(--ink); background: var(--card); border: 1px solid #a1afa1; border-radius: 8px; font: inherit; }
+    .passage-original { margin-bottom: 16px; padding: 10px 14px; background: #f4f3e9; border: 1px solid var(--line); border-radius: 8px; }
+    .passage-original summary { cursor: pointer; font-weight: 700; }
+    .passage-original p { margin: 7px 0 1px; }
+    .workbench { display: grid; grid-template-columns: minmax(0,1fr) 225px; gap: 22px; align-items: start; padding-bottom: 42px; }
+    .sheet { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 34px #173a2510; overflow: hidden; }
+    .problem { padding: clamp(20px, 4vw, 34px); }
+    .meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px 12px; padding-bottom: 13px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .meta strong { font-family: Georgia, serif; font-size: 17px; color: var(--ink); }
+    #prompt { margin: 21px 0 24px; font: 700 clamp(20px,3.3vw,27px)/1.72 var(--serif); overflow-wrap: anywhere; }
+    mark { background: none; color: inherit; box-shadow: inset 0 -.51em var(--amber); }
+    fieldset { padding: 0; margin: 0; border: 0; min-inline-size: 0; }
+    legend { font-weight: 750; margin-bottom: 9px; padding: 0; }
+    #options { display: grid; gap: 8px; }
+    .option {
+      min-height: 51px; display: grid; grid-template-columns: 24px 1fr; gap: 11px;
+      align-items: center; border: 1px solid var(--line); border-radius: 8px;
+      background: #fffefa; padding: 8px 12px; cursor: pointer; transition: background .16s ease;
+    }
+    .option:hover, .option:has(input:checked) { background: #eef2e6; border-color: #829886; }
+    .option:has(:focus-visible) { outline: 2px solid #967237; outline-offset: 2px; }
+    .option.correct { background: var(--tint); border-color: #81a58a; }
+    .option.wrong { background: #f9eae0; border-color: #c78e79; }
+    .option:has(input:disabled) { cursor: default; }
+    .option input { width: 17px; height: 17px; accent-color: var(--green); margin: 0 0 0 3px; }
+    .phrase { font: 600 18px/1.4 Georgia, Cambria, serif; overflow-wrap: anywhere; }
+    .phrase:lang(zh-CN) { font: 650 15px/1.4 var(--sans); }
+    #tense-options { display: grid; gap: 8px; }
+    .feedback { border-left: 4px solid var(--green); background: var(--tint); margin-top: 16px; padding: 12px 14px; border-radius: 4px 8px 8px 4px; }
+    .feedback[data-wrong="true"] { border-color: var(--bad); background: #f9eae0; }
+    .feedback b { display: block; }
+    .feedback p { margin: 4px 0 0; }
+    .written { margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 17px; }
+    .written label { display: block; font-weight: 800; }
+    .written .instruction { margin: 2px 0 7px; font-size: 13px; color: var(--muted); }
+    textarea { display: block; background: #fffefa; width: 100%; min-height: 95px; resize: vertical; border: 1px solid #a8b7a6; border-radius: 8px; margin: 8px 0; padding: 10px 12px; font: 17px/1.55 Georgia, Cambria, serif; }
+    .comparison { margin-top: 12px; padding: 13px 16px; background: var(--tint); border-radius: 8px; }
+    .comparison p { margin: 5px 0; font: 17px/1.6 Georgia, Cambria, serif; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 16px; }
+    .actions .spacer { flex: 1 1 12px; }
+    button { min-height: 41px; padding: 7px 14px; border-radius: 8px; border: 1px solid #a1afa1; background: transparent; font-weight: 750; }
+    button:not(:disabled):hover { background: var(--tint); }
+    button.primary { background: var(--green); border-color: var(--green); color: #fffaf1; }
+    button.primary:not(:disabled):hover { background: #103c2f; }
+    aside {
+      padding: 21px 20px; color: #f8f2de; background: #1c4437; border-radius: 13px;
+      box-shadow: 4px 7px 0 #dec99b;
+    }
+    aside h2 { margin: 0; font: 700 20px/1.35 var(--serif); }
+    aside p { margin: 7px 0; color: #e0eadf; font-size: 13px; }
+    #progress { width: 100%; height: 7px; accent-color: var(--amber); }
+    .steps { display: grid; gap: 7px; margin: 17px 0 0; padding: 13px 0 0; border-top: 1px solid #688776; list-style: none; color: #e0eadf; font-size: 13px; }
+    .steps li[aria-current="step"] { color: #ffe3a0; font-weight: 800; }
+    .done { padding: clamp(24px,5vw,40px); }
+    .done h2 { margin: 0; font: 800 29px/1.3 var(--serif); }
+    .done p { color: var(--muted); }
+    @media(max-width: 700px) {
+      .shell { padding: 0 15px; }
+      .intro { padding-top: 25px; }
+      .workbench { grid-template-columns: minmax(0,1fr); gap: 14px; }
+      aside { grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; padding: 12px 14px; box-shadow: none; }
+      aside h2 { font-size: 17px; }
+      aside p { margin: 0; }
+      #progress { align-self: center; }
+      .steps { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; padding-top: 6px; }
+    }
+    @media(prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <span class="brand">四级翻译 · 真题短语练习</span>
+      <a href="../question-roulette/index.html">题型转盘</a>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>给真题选搭配</h1>
+        <p id="mode-instructions">先选搭配和时态，再写主干。想多练一步，可以再补成整句。</p>
+        <div class="mode-bar" role="group" aria-label="翻译练习模式">
+          <button id="single-mode" type="button" aria-pressed="true">单句练习</button>
+          <button id="passage-mode" type="button" aria-pressed="false">整篇翻译</button>
+          <button id="start-review" type="button" hidden>复练错题</button>
+          <button id="exit-review" type="button" hidden>返回原练习</button>
+        </div>
+        <label class="passage-select" id="passage-control" hidden>
+          选择真题
+          <select id="passage-select"></select>
+        </label>
+        <label class="passage-select" id="sentence-control">
+          跳到真题句子
+          <select id="sentence-select"></select>
+        </label>
+      </div>
+      <div class="workbench">
+        <div class="sheet">
+          <section class="problem" id="problem" aria-label="当前真题">
+            <div class="meta"><span id="source"></span><strong id="number"></strong></div>
+            <details id="passage-original" class="passage-original" hidden>
+              <summary>看整篇中文原文</summary>
+              <p id="passage-text"></p>
+            </details>
+            <p id="prompt" tabindex="-1"></p>
+            <form id="form">
+              <fieldset>
+                <legend id="choice-prompt">哪个搭配最适合标亮的部分？</legend>
+                <div id="options"></div>
+              </fieldset>
+              <div id="feedback" class="feedback" role="status" tabindex="-1" hidden>
+                <b id="feedback-heading"></b>
+                <p id="feedback-text"></p>
+              </div>
+              <div class="actions">
+                <button id="previous" type="button">上一题</button>
+                <span class="spacer"></span>
+                <button id="check" class="primary" type="submit" disabled>核对选项</button>
+              </div>
+            </form>
+            <form id="tense-form" class="written" hidden>
+              <fieldset>
+                <legend>这处谓语用什么时态或形式？</legend>
+                <p id="tense-target" class="instruction"></p>
+                <div id="tense-options"></div>
+              </fieldset>
+              <div class="actions">
+                <button id="check-tense" class="primary" type="submit" disabled>核对时态</button>
+              </div>
+              <div id="tense-feedback" class="feedback" role="status" tabindex="-1" hidden>
+                <b id="tense-heading"></b>
+                <p id="tense-reason"></p>
+              </div>
+            </form>
+            <div id="write-actions" class="actions" hidden>
+              <span class="spacer"></span>
+              <button id="write" type="button" hidden>写主干</button>
+            </div>
+            <div class="written" id="written" hidden>
+              <label for="backbone-draft">用刚选的搭配写主干</label>
+              <p class="instruction" id="backbone-instruction">只写标亮部分的核心意思，带上主语和搭配需要的对象。</p>
+              <textarea id="backbone-draft" rows="2" placeholder="写下英文主干" aria-describedby="backbone-instruction" lang="en"></textarea>
+              <button id="compare-backbone" type="button" disabled>核对主干</button>
+              <div id="backbone-comparison" class="comparison" tabindex="-1" hidden>
+                <strong>参考主干</strong>
+                <p id="backbone-reference" lang="en"></p>
+              </div>
+              <div class="actions" id="expand-actions" hidden>
+                <button id="expand" type="button">继续补整句</button>
+              </div>
+            </div>
+            <div class="written" id="full-writing" hidden>
+              <label for="draft">在主干上补齐整句</label>
+              <textarea id="draft" rows="4" placeholder="补上原句里的细节" lang="en"></textarea>
+              <button id="compare" type="button" disabled>核对参考译文</button>
+              <div id="comparison" class="comparison" tabindex="-1" hidden>
+                <strong>参考译文</strong>
+                <p id="reference" lang="en"></p>
+                <small id="sentence-checks"></small>
+              </div>
+            </div>
+            <div id="next-actions" class="actions" hidden>
+              <span class="spacer"></span>
+              <button id="next" class="primary" type="button">下一题</button>
+            </div>
+          </section>
+          <section class="done" id="done" hidden>
+            <h2 tabindex="-1">本轮完成</h2>
+            <p id="score"></p>
+            <div id="whole-review" class="written" hidden>
+              <label for="whole-draft">我的整篇译文</label>
+              <textarea id="whole-draft" rows="7" lang="en"></textarea>
+              <button id="compare-whole" type="button">核对整篇</button>
+              <div id="whole-comparison" class="comparison" tabindex="-1" hidden>
+                <strong>整篇参考译文</strong>
+                <p id="whole-reference" lang="en"></p>
+              </div>
+            </div>
+            <div class="actions">
+              <button id="review" class="primary" type="button">复练错题</button>
+              <button id="next-batch" class="primary" type="button" hidden>下一组</button>
+              <button id="restart" type="button">再练一轮</button>
+              <button id="back" type="button">回看最后一题</button>
+            </div>
+          </section>
+        </div>
+        <aside aria-label="练习进度">
+          <h2>练习进度</h2>
+          <progress id="progress" value="0" max="25" aria-label="搭配作答进度"></progress>
+          <p id="progress-text"></p>
+          <ol class="steps">
+            <li id="choice-step">① 选择短语</li>
+            <li id="tense-step">② 选择时态</li>
+            <li id="writing-step">③ 写主干</li>
+            <li id="full-step">④ 补整句（选练）</li>
+          </ol>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script type="application/json" id="exercises">[
+  {
+    "id": "2023122-3",
+    "text": "物流业（logistics industry）的发展使人们很容易品尝到全国各地的特产。",
+    "focus": "使人们很容易品尝到",
+    "options": [
+      "enable sb. to do sth.",
+      "enable sb. do sth.",
+      "enable sb. doing sth.",
+      "provide sb. with sth."
+    ],
+    "tip": "enable 后接人和 to do。很容易可以用 easily 或 with ease 补回。",
+    "tense": {"kind":"present","target":"物流业的发展「使人们能够」","verb":"enables","reason":"本题在介绍物流业现在带来的普遍便利，用一般现在时。主语是 the development，动词加 -s。"},
+    "backbone": "The development of logistics enables people to enjoy local specialties.",
+    "reference": "The development of logistics enables people to enjoy specialties from all over the country with ease."
+  },
+  {
+    "id": "2025062-4",
+    "text": "生活圈的建立能够为居民提供更加便利、舒适、友好、愉悦的生活环境，更好地满足城市居民多元化的日常生活服务需求，提升居民的生活品质和幸福感。",
+    "focus": "为居民提供更加便利、舒适、友好、愉悦的生活环境",
+    "options": [
+      "provide sb. with sth.",
+      "provide sb. for sth.",
+      "provide sb. to do sth.",
+      "be provided by sb."
+    ],
+    "tip": "with 后面接提供的东西，居民放在 provide 后面。这句后面还有满足需求、提高生活质量两项。",
+    "tense": {"kind":"modal","target":"生活圈的建立「能够为居民提供」","verb":"can provide","reason":"「能够」表示能力。用 can 加动词原形 provide。"},
+    "backbone": "These living circles can provide residents with a better living environment.",
+    "reference": "These living circles can provide residents with a more convenient, comfortable, friendly, and pleasant living environment. They can also better meet residents’ diverse daily service needs and improve their quality of life and well-being."
+  },
+  {
+    "id": "2024062-5",
+    "text": "农历是中国传统文化的重要组成部分，当今依然广为使用。",
+    "focus": "是中国传统文化的重要组成部分",
+    "options": [
+      "be an important part of …",
+      "play an important role in …",
+      "be known for …",
+      "consist of …"
+    ],
+    "tip": "这里说从属关系，用 part of。后半句的「依然」「广为」都要保留。",
+    "tense": {"kind":"present","target":"农历「是」中国传统文化的重要组成部分","verb":"is","reason":"这是现在仍成立的事实。the lunar calendar 是单数，系动词用 is。"},
+    "backbone": "The lunar calendar is an important part of traditional Chinese culture.",
+    "reference": "The lunar calendar is an important part of traditional Chinese culture and is still widely used today."
+  },
+  {
+    "id": "2017121-1",
+    "text": "华山位于华阴市，距西安120公里。",
+    "focus": "位于华阴市",
+    "options": [
+      "be located in …",
+      "date back to …",
+      "be rich in …",
+      "be designed for …"
+    ],
+    "tip": "城市前用 in。后面还有距离，用 120 kilometers from Xi’an。",
+    "tense": {"kind":"present","target":"华山「位于」华阴市","verb":"is located","reason":"地理位置是现在的事实。用一般现在时，写 is located in。"},
+    "backbone": "Mount Hua is located in Huayin.",
+    "reference": "Mount Hua is located in Huayin, 120 kilometers from Xi'an."
+  },
+  {
+    "id": "2025121-2",
+    "text": "截至2025年3月底，全国民营企业数量超过5,700万家，占企业总量的92.3%。",
+    "focus": "占企业总量的92.3%",
+    "options": [
+      "account for …",
+      "increase to …",
+      "increase by …",
+      "contribute to …"
+    ],
+    "tip": "account for 表示占总体的多少。5,700 万是 57 million。",
+    "tense": {"kind":"past","target":"截至 2025 年 3 月底，民营企业「占」企业总量的 92.3%（按当时的数据写）","verb":"accounted for","reason":"原文给的是过去一个明确时间点的占比。按当时的数据写，用过去式 accounted for。"},
+    "backbone": "Private enterprises accounted for 92.3% of all enterprises.",
+    "reference": "By the end of March 2025, China had more than 57 million private enterprises, accounting for 92.3% of all enterprises."
+  },
+  {
+    "id": "2021121-6",
+    "text": "长久以来，大运河对中国的经济发展发挥了重要作用，有力地促进了南北地区之间的人员往来和文化交流。",
+    "focus": "对中国的经济发展发挥了重要作用",
+    "options": [
+      "play an important role in …",
+      "play an important role for doing …",
+      "be known for …",
+      "play with …"
+    ],
+    "tip": "发挥作用用 play an important role in，in 后面可接名词或动名词。长久以来且延续至今，可用现在完成时。",
+    "tense": {"kind":"perfect","target":"大运河「长期以来发挥了」重要作用（持续至今）","verb":"has played","reason":"「长期以来」且作用持续至今，用现在完成时 has played。"},
+    "backbone": "The Grand Canal has played an important role in China’s economic development.",
+    "reference": "For a long time, the Grand Canal has played an important role in China’s economic development and greatly promoted travel and cultural exchange between northern and southern China."
+  },
+  {
+    "id": "2024122-2",
+    "text": "展示中心采用数字技术和多媒体展示手段，使游客进入洞窟参观之前就能了解莫高窟的历史文化，鉴赏莫高窟的艺术经典。",
+    "focus": "使游客进入洞窟参观之前就能了解",
+    "options": [
+      "enable visitors to learn about …",
+      "enable visitors learn about …",
+      "provide visitors to learn about …",
+      "enable visitors with learning about …"
+    ],
+    "tip": "先写 enable visitors to，再用两个并列动作写「了解、鉴赏」，最后补 before entering the caves。",
+    "tense": {"kind":"present","target":"展示中心「使游客能够」了解历史文化","verb":"enables","reason":"题目介绍展示中心现在的功能。中心是单数，用一般现在时 enables。"},
+    "backbone": "The center enables visitors to learn about the history and culture of the grottoes.",
+    "reference": "The center uses digital technology and multimedia displays to enable visitors to learn about the history and culture of the grottoes and appreciate their artistic treasures before entering the caves."
+  },
+  {
+    "id": "2019123-1",
+    "text": "中国汉族人的全名由姓和名组成。",
+    "focus": "由姓和名组成",
+    "options": [
+      "consist of …",
+      "consist in …",
+      "consist with …",
+      "account for …"
+    ],
+    "tip": "consist of 表示整体由哪些部分组成。也可用 be made up of。",
+    "tense": {"kind":"present","target":"全名「由姓和名组成」","verb":"consist of","reason":"这是姓名的一般规则，用一般现在时。names 是复数，动词用 consist。"},
+    "backbone": "The full names of Han Chinese people consist of a family name and a given name.",
+    "reference": "The full names of Han Chinese people consist of a family name and a given name."
+  },
+  {
+    "id": "2016063-2",
+    "text": "潍坊以“风筝之都”而闻名，已有将近2,400年放飞风筝的历史。",
+    "focus": "以“风筝之都”而闻名",
+    "options": [
+      "be known as …",
+      "be known for making …",
+      "be located in …",
+      "be named after …"
+    ],
+    "tip": "「风筝之都」是称号，as 后接身份或称号。别漏掉将近 2,400 年的历史。",
+    "tense": {"kind":"present","target":"潍坊「以风筝之都而闻名」","verb":"is known as","reason":"这是现在使用的称号，用一般现在时。潍坊是单数，写 is known as。"},
+    "backbone": "Weifang is known as the Kite Capital.",
+    "reference": "Weifang is known as the Kite Capital and has a history of kite flying stretching back nearly 2,400 years."
+  },
+  {
+    "id": "2017122-2",
+    "text": "它风景独特，尤以其日出和云海著称。",
+    "focus": "尤以其日出和云海著称",
+    "options": [
+      "be known for …",
+      "be known as the Capital of …",
+      "be named after …",
+      "be famous as a …"
+    ],
+    "tip": "for 接出名的原因或特色。这里的两项是日出和云海。",
+    "tense": {"kind":"present","target":"黄山「以日出和云海著称」","verb":"is known for","reason":"介绍现在的景点特色，用一般现在时 is known for。"},
+    "backbone": "Mount Huangshan is known for its sunrises and sea of clouds.",
+    "reference": "Mount Huangshan boasts distinctive scenery and is especially known for its sunrises and sea of clouds."
+  },
+  {
+    "id": "2021062-1",
+    "text": "普洱（Pu'er）茶深受中国人喜爱，最好的普洱茶产自云南的西双版纳（Xishuangbanna），那里的气候和环境为普洱茶树的生长提供了最佳条件。",
+    "focus": "为普洱茶树的生长提供了最佳条件",
+    "options": [
+      "provide sth. for …",
+      "protect sth. from …",
+      "depend on …",
+      "put an end to …"
+    ],
+    "tip": "这次先写所提供的东西 ideal conditions，再用 for 接用途。全句也要交代受欢迎和最佳产地。",
+    "tense": {"kind":"present","target":"当地气候和环境「提供」最佳生长条件","verb":"provide","reason":"原文在介绍产地的一般条件。climate and environment 是两个并列主语，动词用 provide。"},
+    "backbone": "The local climate and environment provide ideal conditions for tea trees to grow.",
+    "reference": "Pu'er tea is highly popular with Chinese people. The best Pu'er comes from Xishuangbanna in Yunnan, where the climate and environment provide ideal conditions for tea trees to grow."
+  },
+  {
+    "id": "2021123-1",
+    "text": "都江堰（Dujiangyan）坐落在成都平原西部的岷江上，距成都市约50公里，始建于公元前三世纪。",
+    "focus": "始建于公元前三世纪",
+    "options": [
+      "date back to …",
+      "come to an end in …",
+      "increase by …",
+      "be founded after …"
+    ],
+    "tip": "date back to 后面接起源时间。还要交代河流、平原方位和距成都约 50 公里。",
+    "tense": {"kind":"present","target":"都江堰「始建于」公元前三世纪（用 date back to 介绍现存工程的由来）","verb":"dates back to","reason":"date back to 在这里说明这座现存工程可以追溯到何时。主语是单数，用 dates back to。"},
+    "backbone": "Dujiangyan dates back to the third century BC.",
+    "reference": "Dujiangyan is located on the Min River in the western Chengdu Plain, about 50 kilometers from Chengdu. It dates back to the third century BC."
+  },
+  {
+    "id": "2015123-2",
+    "text": "这项比赛证明是促进中国和世界其他地区文化交流的好方法。",
+    "focus": "证明是",
+    "options": [
+      "prove to be …",
+      "prove for being …",
+      "protect … from …",
+      "grow out of …"
+    ],
+    "tip": "prove to be 表示事实证明是或最终显示为。题里是已发生的比赛，可用 proved to be。",
+    "tense": {"kind":"past","target":"这项已经结束的比赛「证明是」促进文化交流的好方法","verb":"proved to be","reason":"比赛已经结束，按过去发生的事来写，用 proved to be。"},
+    "backbone": "The competition proved to be a good way to promote cultural exchange.",
+    "reference": "The competition proved to be a good way to promote cultural exchange between China and the rest of the world."
+  },
+  {
+    "id": "2025061-3",
+    "text": "通过这项技术的应用，水稻抗旱抗病能力更强，能适应不同的气候和土壤条件，产量可提高20%～30%。",
+    "focus": "产量可提高20%～30%",
+    "options": [
+      "increase by …",
+      "increase to …",
+      "account for …",
+      "decrease from …"
+    ],
+    "tip": "by 接增加的幅度，to 接增加后的数值。可提高要保留 can。",
+    "tense": {"kind":"modal","target":"水稻产量「可提高」20%～30%","verb":"can increase by","reason":"「可」表示可能达到的增幅，用 can 加动词原形 increase。by 接增幅。"},
+    "backbone": "Rice yields can increase by 20% to 30%.",
+    "reference": "With this technology, rice can better withstand drought and disease, adapt to different climates and soils, and its yield can increase by 20% to 30%."
+  },
+  {
+    "id": "2025061-5",
+    "text": "目前，这项技术已经在许多国家得到广泛应用，为全球粮食安全做出了重大贡献。",
+    "focus": "在许多国家得到广泛应用",
+    "options": [
+      "be widely used in …",
+      "be widely use in …",
+      "be widely using in …",
+      "be built around …"
+    ],
+    "tip": "技术是被应用的对象，用 be + 过去分词。「已经」可用现在完成时。后半句还有对全球粮食安全的贡献。",
+    "tense": {"kind":"perfect","target":"这项技术「已经得到」广泛应用（现在已有的结果）","verb":"has been widely used","reason":"强调到现在已经得到应用，用现在完成时。技术是被应用的对象，所以用 has been widely used。"},
+    "backbone": "This technology has been widely used in many countries.",
+    "reference": "This technology has now been widely used in many countries and has made a major contribution to global food security."
+  },
+  {
+    "id": "2024062-2",
+    "text": "长期以来，农历在农业生产和人们日常生活中发挥着重要作用。",
+    "focus": "在农业生产和人们日常生活中发挥着重要作用",
+    "options": [
+      "play an important role in …",
+      "take the place of …",
+      "be used for …",
+      "be divided into …"
+    ],
+    "tip": "role in 后接农业生产和日常生活这两个并列范围。has long played 对应长期以来。",
+    "tense": {"kind":"perfect","target":"农历「长期以来发挥着」重要作用（持续至今）","verb":"has played","reason":"「长期以来」且现在仍有作用，用现在完成时 has played。"},
+    "backbone": "The lunar calendar has played an important role in farming and daily life.",
+    "reference": "The lunar calendar has long played an important role in agricultural production and daily life."
+  },
+  {
+    "id": "2024121-3",
+    "text": "为了不断改善人们的生活环境，中国采取了一系列有效措施，包括大力发展清洁能源，改善公共交通，推广共享单车，实施垃圾分类。",
+    "focus": "采取了一系列有效措施",
+    "options": [
+      "take a series of effective measures",
+      "make a series of effective measures",
+      "take part in a series of events",
+      "meet a series of requirements"
+    ],
+    "tip": "措施和 take 搭配。冒号后或下一句都可以列出四项措施。",
+    "tense": {"kind":"perfect","target":"中国「采取了」一系列有效措施（强调目前已有的措施，未给出确切时间）","verb":"has taken","reason":"这里侧重目前已经采取的措施以及它们对现在的影响，用 has taken。若叙述某年采取的措施，可以用 took。"},
+    "backbone": "China has taken a series of effective measures.",
+    "reference": "To keep improving people’s living environment, China has taken a series of effective measures. These include vigorously developing clean energy, improving public transport, promoting bike sharing, and sorting waste."
+  },
+  {
+    "id": "2023032-4",
+    "text": "自驾游与传统的组团旅游不同，它能够更好地满足旅游者的个性化需求，使他们更好地享受旅游的过程。",
+    "focus": "满足旅游者的个性化需求",
+    "options": [
+      "meet sb.’s needs",
+      "meet with sb.’s requirements to travel",
+      "rely on sb.’s needs",
+      "give up sb.’s demands"
+    ],
+    "tip": "满足需求用 meet needs。前面要保留与传统组团游的对比，后面还有使他们享受旅程。",
+    "tense": {"kind":"present","target":"自驾游「满足」旅游者的个性化需求","verb":"meet","reason":"这句话在描述自驾游普遍具有的特点。self-driving trips 是复数，用 meet。"},
+    "backbone": "Self-driving trips meet travelers’ individual needs.",
+    "reference": "Unlike traditional group tours, self-driving trips better meet travelers' individual needs and enable them to enjoy the journey more fully."
+  },
+  {
+    "id": "2020123-4",
+    "text": "中国人有节省的传统，他们认为节省得愈多，就感到愈为安全。",
+    "focus": "节省得愈多，就感到愈为安全",
+    "options": [
+      "the more …, the safer …",
+      "more and more …",
+      "as much … as …",
+      "so much … that …"
+    ],
+    "tip": "两边同步变化用 the + 比较级，the + 比较级。句首先写有节省的传统。",
+    "tense": {"kind":"present","target":"节省得愈多，就「感到」愈为安全","verb":"feel","reason":"这里表示人们相信的一般情况。they 作主语，用一般现在时 feel。"},
+    "backbone": "The more they save, the safer they feel.",
+    "reference": "Chinese people have a tradition of saving, believing that the more they save, the safer they feel."
+  },
+  {
+    "id": "2014061-4",
+    "text": "到2012年10月，审批才又谨慎地恢复。",
+    "focus": "到2012年10月，审批才又谨慎地恢复",
+    "options": [
+      "not … until …",
+      "as soon as …",
+      "for … years",
+      "long before …"
+    ],
+    "tip": "「到……才」用 not … until，直到给出的时间才恢复。cautiously 也要保留。",
+    "tense": {"kind":"past","target":"审批「才恢复」于 2012 年 10 月","verb":"did not resume until","reason":"2012 年是明确的过去时间。not … until 用 did not，后面接动词原形 resume。"},
+    "backbone": "Approval did not resume until October 2012.",
+    "reference": "Approval did not resume until October 2012, and even then it resumed cautiously."
+  },
+  {
+    "id": "2024061-1",
+    "text": "四合院（siheyuan）是中国一种传统的住宅建筑，其特点是房屋建造在一个院子的四周，将院子合围在中间。",
+    "focus": "房屋建造在一个院子的四周",
+    "options": [
+      "be built around …",
+      "be built into …",
+      "be made of …",
+      "be located far from …"
+    ],
+    "tip": "around 对应围绕院子四周。前半句定义四合院，后半句写院子被围在中间。",
+    "tense": {"kind":"present","target":"四合院房屋「建造在」院子四周（描述常见布局）","verb":"are built","reason":"这是常见布局的描述，用一般现在时。buildings 是复数，房屋是被建造的对象，用 are built。"},
+    "backbone": "The buildings are built around a courtyard.",
+    "reference": "A siheyuan is a type of traditional Chinese residence. Its buildings are built around a courtyard, enclosing it on all sides."
+  },
+  {
+    "id": "2026062-1",
+    "text": "餐桌礼仪（dining etiquette）是中华传统文化的重要组成部分，蕴含着热情有礼的待客之道。",
+    "focus": "是中华传统文化的重要组成部分",
+    "options": [
+      "be an important part of …",
+      "have a history of …",
+      "originate in …",
+      "be regarded as the only …"
+    ],
+    "tip": "重要组成部分用 part of。后一句接 reflects 可以写出待客之道。",
+    "tense": {"kind":"present","target":"餐桌礼仪「是」中华传统文化的重要组成部分","verb":"is","reason":"这是现在仍成立的事实。dining etiquette 是单数，用 is。"},
+    "backbone": "Dining etiquette is an important part of traditional Chinese culture.",
+    "reference": "Dining etiquette is an important part of traditional Chinese culture and reflects warm, courteous hospitality."
+  },
+  {
+    "id": "2022091-3",
+    "text": "大量研究表明，这种锻炼方式有助于保持力量、灵活性和平衡力，并减少压力和焦虑。",
+    "focus": "有助于保持力量、灵活性和平衡力",
+    "options": [
+      "help (to) maintain …",
+      "help maintaining …",
+      "depend on maintaining …",
+      "result from maintaining …"
+    ],
+    "tip": "help 后用动词原形或 to do。这句还要求交代研究来源，并写减少压力和焦虑。",
+    "tense": {"kind":"present","target":"这种锻炼方式「有助于保持」力量、灵活性和平衡力","verb":"helps maintain","reason":"这句话在介绍锻炼的一般作用。this form of exercise 是单数，用 helps。"},
+    "backbone": "This form of exercise helps maintain strength, flexibility, and balance.",
+    "reference": "Many studies show that this form of exercise helps maintain strength, flexibility, and balance, and reduces stress and anxiety."
+  },
+  {
+    "id": "2024122-3",
+    "text": "这将减少开放洞窟的数量，缩短游客在洞窟内的逗留时间，减轻参观对莫高窟造成的影响，以使这一世界文化遗产得到妥善保护、长久利用。",
+    "focus": "以使这一世界文化遗产得到妥善保护、长久利用",
+    "options": [
+      "so that … can be …",
+      "even though … is …",
+      "as soon as … is …",
+      "because … has already been …"
+    ],
+    "tip": "「以使」引出目的。先写减少、缩短、减轻三个动作，再用 so that 接妥善保护和长期利用两个结果。",
+    "tense": {"kind":"future","target":"主句「这将减少开放洞窟的数量」","verb":"will reduce","reason":"「将」引出措施今后带来的效果，用 will 加动词原形 reduce。后面的 so that 引出目的。"},
+    "backbone": "This will reduce the number of open caves so that the site can be preserved and used.",
+    "reference": "This will reduce the number of caves open to the public, shorten the time visitors spend inside them, and lessen the impact of visits on the grottoes, so that this World Cultural Heritage site can be properly preserved and used for years to come."
+  },
+  {
+    "id": "2023122-2",
+    "text": "如今，人们不再满足于吃得饱，而是追求吃得更加安全、更加营养、更加健康，食物也愈来愈丰富多样，不再限于本地的农产品。",
+    "focus": "不再满足于",
+    "options": [
+      "be no longer content with …",
+      "be content only with …",
+      "be capable of …",
+      "take pride in …"
+    ],
+    "tip": "no longer 表示过去如此、现在已经改变。后面要写他们现在的追求，以及食材来源的变化。",
+    "tense": {"kind":"present","target":"如今人们「不再满足于」吃得饱","verb":"are no longer content with","reason":"「如今」描述现在的状态。people 是复数，用 are，再加 no longer。"},
+    "backbone": "People are no longer content with simply having enough to eat.",
+    "reference": "Today, people are no longer content simply to have enough to eat. They want food that is safer, more nutritious, and healthier. Food choices are also becoming more varied and are no longer limited to local farm products."
+  }
+]</script>
+  <script type="application/json" id="passages">[
+  {
+    "id": "2015123",
+    "title": "外国人汉语演讲比赛",
+    "text": "今年在长沙举行了一年一度的外国人汉语演讲比赛。这项比赛证明是促进中国和世界其他地区文化交流的好方法。它为世界各地的年轻人提供了更好地了解中国的机会。来自87个国家共计126位选手聚集在湖南省省会参加了从7月6日到8月5日进行的半决赛和决赛。比赛并不是唯一的活动。选手们还有机会参观了中国其他地区的著名景点和历史名胜。",
+    "questions": [
+      {
+        "id": "2015123-1",
+        "text": "今年在长沙举行了一年一度的外国人汉语演讲比赛。",
+        "reference": "The annual Chinese speech contest for foreigners was held in Changsha this year.",
+        "focus": "举行了",
+        "options": [
+          "be held in …",
+          "take part in …",
+          "come from …",
+          "be named after …"
+        ],
+        "tip": "比赛是被举办的，把比赛放在主语位置。",
+        "tense": {
+          "kind": "past",
+          "target": "今年已举办的比赛「举行了」",
+          "verb": "was held",
+          "reason": "比赛已经举行。主语 contest 是单数，也是被举办的对象。"
+        },
+        "backbone": "The contest was held in Changsha."
+      },
+      "2015123-2",
+      {
+        "id": "2015123-3",
+        "text": "它为世界各地的年轻人提供了更好地了解中国的机会。",
+        "reference": "It provided young people from around the world with a chance to learn more about China.",
+        "focus": "为世界各地的年轻人提供了更好地了解中国的机会",
+        "options": [
+          "provide sb. with an opportunity to do sth.",
+          "provide sb. to do sth.",
+          "take the opportunity away from sb.",
+          "be provided by sb."
+        ],
+        "tip": "provide 后接人，再用 with 接机会。",
+        "tense": {
+          "kind": "past",
+          "target": "已结束的比赛为年轻人「提供了」机会",
+          "verb": "provided",
+          "reason": "这里叙述已经结束的比赛带来的机会。"
+        },
+        "backbone": "It provided young people with a chance to learn more about China."
+      },
+      {
+        "id": "2015123-4",
+        "text": "来自87个国家共计126位选手聚集在湖南省省会参加了从7月6日到8月5日进行的半决赛和决赛。",
+        "reference": "A total of 126 contestants from 87 countries gathered in the capital of Hunan Province for the semifinals and finals, which took place from July 6 to August 5.",
+        "focus": "聚集在湖南省省会参加了",
+        "options": [
+          "gather in … to take part in …",
+          "gather from … by doing …",
+          "be located in …",
+          "consist of …"
+        ],
+        "tip": "gather in 接地点，to take part in 引出目的。",
+        "tense": {
+          "kind": "past",
+          "target": "参加比赛时，选手「聚集」在湖南省省会",
+          "verb": "gathered",
+          "reason": "结合 7 月到 8 月的比赛时间，写已发生的行动。"
+        },
+        "backbone": "The contestants gathered in the capital to take part in the competition."
+      },
+      {
+        "id": "2015123-5",
+        "text": "比赛并不是唯一的活动。",
+        "reference": "The contest was not the only event.",
+        "focus": "并不是唯一的活动",
+        "options": [
+          "be not the only event",
+          "be the only remaining event",
+          "take part in an event",
+          "be held for the first time"
+        ],
+        "tip": "not 放在 be 后面，表示并非唯一。",
+        "tense": {
+          "kind": "past",
+          "target": "那次比赛「并不是」唯一的活动",
+          "verb": "was not",
+          "reason": "叙述那次比赛的活动安排。the contest 是单数。"
+        },
+        "backbone": "The contest was not the only event."
+      },
+      {
+        "id": "2015123-6",
+        "text": "选手们还有机会参观了中国其他地区的著名景点和历史名胜。",
+        "reference": "The contestants also had the opportunity to visit famous tourist attractions and historic sites in other parts of China.",
+        "focus": "还有机会参观了",
+        "options": [
+          "have the opportunity to visit …",
+          "have the opportunity of visit …",
+          "be located near …",
+          "give up a chance to visit …"
+        ],
+        "tip": "有机会做某事用 have the opportunity to do。",
+        "tense": {
+          "kind": "past",
+          "target": "赛程期间选手「有机会」参观",
+          "verb": "had",
+          "reason": "参观机会来自过去那次比赛，和上一句保持同一时间线。"
+        },
+        "backbone": "The contestants had the opportunity to visit historic sites."
+      }
+    ]
+  },
+  {
+    "id": "2021121",
+    "title": "大运河",
+    "text": "大运河（Grand Canal）是世界上最长的人工河，北起北京，南至杭州。它是中国历史上最宏伟的工程之一。大运河始建于公元前4世纪，公元13世纪末建成。修建之初是为了运输粮食，后来也用于运输其他商品。大运河沿线区域逐渐发展成为中国的工商业中心。长久以来，大运河对中国的经济发展发挥了重要作用，有力地促进了南北地区之间的人员往来和文化交流。",
+    "questions": [
+      {
+        "id": "2021121-1",
+        "text": "大运河（Grand Canal）是世界上最长的人工河，北起北京，南至杭州。",
+        "reference": "The Grand Canal, the world's longest artificial river, runs from Beijing in the north to Hangzhou in the south.",
+        "focus": "北起北京，南至杭州",
+        "options": [
+          "run from A to B",
+          "date back to A",
+          "be made from A",
+          "differ from A in B"
+        ],
+        "tip": "run from … to … 写路线起点和终点。",
+        "tense": {
+          "kind": "present",
+          "target": "大运河现在的走向「从北京到杭州」",
+          "verb": "runs",
+          "reason": "描述现存运河的地理走向。主语是单数。"
+        },
+        "backbone": "The Grand Canal runs from Beijing to Hangzhou."
+      },
+      {
+        "id": "2021121-2",
+        "text": "它是中国历史上最宏伟的工程之一。",
+        "reference": "It is one of the most ambitious engineering projects in Chinese history.",
+        "focus": "是中国历史上最宏伟的工程之一",
+        "options": [
+          "be one of the most …",
+          "be the only …",
+          "be part of an area",
+          "be responsible for …"
+        ],
+        "tip": "one of 后面接复数范围，工程用 projects。",
+        "tense": {
+          "kind": "present",
+          "target": "大运河「是」最宏伟的工程之一",
+          "verb": "is",
+          "reason": "这里给仍存在的工程分类，属于现在的判断。"
+        },
+        "backbone": "It is one of the most ambitious engineering projects in Chinese history."
+      },
+      {
+        "id": "2021121-3",
+        "text": "大运河始建于公元前4世纪，公元13世纪末建成。",
+        "reference": "Its construction dates back to the fourth century BC, and it was completed at the end of the thirteenth century.",
+        "focus": "公元13世纪末建成",
+        "options": [
+          "be completed at the end of …",
+          "be completed before … began",
+          "date back to the beginning of …",
+          "continue until the present day"
+        ],
+        "tip": "at the end of 表示在末尾。「始建」另用公元前 4 世纪。",
+        "tense": {
+          "kind": "past",
+          "target": "大运河「建成」于公元 13 世纪末",
+          "verb": "was completed",
+          "reason": "建成有明确的过去时间，大运河是被建成的对象。"
+        },
+        "backbone": "The Grand Canal was completed at the end of the thirteenth century."
+      },
+      {
+        "id": "2021121-4",
+        "text": "修建之初是为了运输粮食，后来也用于运输其他商品。",
+        "reference": "Originally built to transport grain, it was later used to transport other goods as well.",
+        "focus": "用于运输其他商品",
+        "options": [
+          "be used to transport …",
+          "be used to transporting …",
+          "used to transport … on its own",
+          "continue producing …"
+        ],
+        "tip": "be used to transport 表示被用于运输。",
+        "tense": {
+          "kind": "past",
+          "target": "大运河「后来也用于」运输其他商品（叙述早期用途）",
+          "verb": "was used",
+          "reason": "这里写过去的用途。大运河是被使用的对象。"
+        },
+        "backbone": "The canal was used to transport other goods."
+      },
+      {
+        "id": "2021121-5",
+        "text": "大运河沿线区域逐渐发展成为中国的工商业中心。",
+        "reference": "Areas along the canal gradually developed into centers of industry and commerce.",
+        "focus": "逐渐发展成为",
+        "options": [
+          "gradually develop into …",
+          "be prevented from …",
+          "gradually date back to …",
+          "consist of …"
+        ],
+        "tip": "into 后面接发展后的身份或形态。",
+        "tense": {
+          "kind": "past",
+          "target": "沿线区域历经发展「成为了」工商业中心（叙述形成过程）",
+          "verb": "developed into",
+          "reason": "这里按过去的形成过程来写。"
+        },
+        "backbone": "The areas developed into centers of industry and commerce."
+      },
+      "2021121-6"
+    ]
+  },
+  {
+    "id": "2023122",
+    "title": "饮食变化",
+    "text": "改革开放以来，中国人民生活水平不断提高，这在人们的饮食（diet）变化上得到充分体现。如今，人们不再满足于吃得饱，而是追求吃得更加安全、更加营养、更加健康，食物也愈来愈丰富多样，不再限于本地的农产品。物流业（logistics industry）的发展使人们很容易品尝到全国各地的特产。毫无疑问，食品质量与饮食结构的改善为增进人们健康提供了有力的保障。",
+    "questions": [
+      {
+        "id": "2023122-1",
+        "text": "改革开放以来，中国人民生活水平不断提高，这在人们的饮食（diet）变化上得到充分体现。",
+        "reference": "Since reform and opening-up, living standards in China have continued to improve, as clearly reflected in changes in people's diets.",
+        "focus": "生活水平不断提高",
+        "options": [
+          "living standards continue to improve",
+          "living standards remain unchanged",
+          "living standards account for …",
+          "living standards are limited to …"
+        ],
+        "tip": "continue to improve 把「不断」和「提高」都译出来。",
+        "tense": {
+          "kind": "perfect",
+          "target": "从改革开放以来，生活水平「不断提高」",
+          "verb": "have continued",
+          "reason": "since 给出过去起点，变化持续到现在。living standards 是复数。"
+        },
+        "backbone": "Living standards have continued to improve."
+      },
+      "2023122-2",
+      "2023122-3",
+      {
+        "id": "2023122-4",
+        "text": "毫无疑问，食品质量与饮食结构的改善为增进人们健康提供了有力的保障。",
+        "reference": "There is no doubt that better food quality and better diets help safeguard people's health.",
+        "focus": "毫无疑问",
+        "options": [
+          "there is no doubt that …",
+          "there used to be doubt about …",
+          "there is no reason for …",
+          "it is possible that …"
+        ],
+        "tip": "there is no doubt that 后接一个完整判断。",
+        "tense": {
+          "kind": "present",
+          "target": "作者现在的「毫无疑问」这个判断",
+          "verb": "is",
+          "reason": "陈述作者现在的判断。"
+        },
+        "backbone": "There is no doubt that better diets help safeguard people's health."
+      }
+    ]
+  },
+  {
+    "id": "2024122",
+    "title": "莫高窟数字展示中心",
+    "text": "敦煌莫高窟（Mogao Grottoes）数字展示中心于2014年开放启用，是莫高窟保护利用工程的重要组成部分。展示中心采用数字技术和多媒体展示手段，使游客进入洞窟参观之前就能了解莫高窟的历史文化，鉴赏莫高窟的艺术经典。这将减少开放洞窟的数量，缩短游客在洞窟内的逗留时间，减轻参观对莫高窟造成的影响，以使这一世界文化遗产得到妥善保护、长久利用。",
+    "questions": [
+      {
+        "id": "2024122-1",
+        "text": "敦煌莫高窟（Mogao Grottoes）数字展示中心于2014年开放启用，是莫高窟保护利用工程的重要组成部分。",
+        "reference": "The Digital Exhibition Center of the Mogao Grottoes opened to the public in 2014. It is an important part of the project to preserve and make use of the grottoes.",
+        "focus": "于2014年开放启用",
+        "options": [
+          "open to the public",
+          "keep the public away",
+          "be closed to the public",
+          "be derived from public funds"
+        ],
+        "tip": "open to the public 表示向公众开放。后面的身份可以另写一句。",
+        "tense": {
+          "kind": "past",
+          "target": "展示中心「开放启用」于 2014 年",
+          "verb": "opened",
+          "reason": "in 2014 是明确的过去时间。"
+        },
+        "backbone": "The Digital Exhibition Center opened to the public in 2014."
+      },
+      "2024122-2",
+      "2024122-3"
+    ]
+  },
+  {
+    "id": "2025121",
+    "title": "民营经济",
+    "text": "近年来，中国政府高度重视民营经济（private economy）的发展，出台了一系列政策支持民营企业。截至2025年3月底，全国民营企业数量超过5,700万家，占企业总量的92.3%。民营企业不仅数量稳步增长，质量和结构也在不断提升。民营企业的研发投入不断增加，在新一代信息技术、人工智能等领域发展迅速。民营企业核心竞争力的增强为中国经济的高质量发展提供了有力支撑。",
+    "questions": [
+      {
+        "id": "2025121-1",
+        "text": "近年来，中国政府高度重视民营经济（private economy）的发展，出台了一系列政策支持民营企业。",
+        "reference": "In recent years, the Chinese government has attached great importance to the development of the private economy and introduced a series of policies to support private enterprises.",
+        "focus": "高度重视",
+        "options": [
+          "attach great importance to …",
+          "attach a label to …",
+          "take advantage of …",
+          "put an end to …"
+        ],
+        "tip": "重视用 attach importance to。还要写后面的出台政策。",
+        "tense": {
+          "kind": "perfect",
+          "target": "近年来，中国政府「高度重视」民营经济发展（截至现在）",
+          "verb": "has attached",
+          "reason": "in recent years 涵盖截至现在的一段时期。"
+        },
+        "backbone": "The Chinese government has attached great importance to the private economy."
+      },
+      "2025121-2",
+      {
+        "id": "2025121-3",
+        "text": "民营企业不仅数量稳步增长，质量和结构也在不断提升。",
+        "reference": "Their number has not only grown steadily, but their quality and structure have also kept improving.",
+        "focus": "不仅数量稳步增长，质量和结构也在不断提升",
+        "options": [
+          "not only … but also …",
+          "whether … or …",
+          "neither … nor …",
+          "either … or …"
+        ],
+        "tip": "用 not only … but also … 连接数量及质量结构的变化。",
+        "tense": {
+          "kind": "perfect",
+          "target": "数量「稳步增长」（强调近年来累计的变化）",
+          "verb": "has grown",
+          "reason": "侧重到目前已经发生的增长。number 是单数。"
+        },
+        "backbone": "Their number has grown, and their quality and structure have also improved."
+      },
+      {
+        "id": "2025121-4",
+        "text": "民营企业的研发投入不断增加，在新一代信息技术、人工智能等领域发展迅速。",
+        "reference": "Private enterprises continue to invest more in research and development and are advancing rapidly in fields such as next-generation information technology and artificial intelligence.",
+        "focus": "研发投入不断增加",
+        "options": [
+          "continue to invest more in R&D",
+          "reduce investment in R&D",
+          "rely entirely on R&D",
+          "be excluded from R&D"
+        ],
+        "tip": "用 continue to invest more in … 写持续加大投入。",
+        "tense": {
+          "kind": "present",
+          "target": "民营企业目前「不断增加」研发投入（陈述当前趋势）",
+          "verb": "continue to invest",
+          "reason": "按当前趋势写，private enterprises 是复数。"
+        },
+        "backbone": "Private enterprises continue to invest more in R&D."
+      },
+      {
+        "id": "2025121-5",
+        "text": "民营企业核心竞争力的增强为中国经济的高质量发展提供了有力支撑。",
+        "reference": "Their growing core competitiveness provides strong support for China's high-quality economic development.",
+        "focus": "为中国经济的高质量发展提供了有力支撑",
+        "options": [
+          "provide strong support for …",
+          "provide strong support from …",
+          "protect … from …",
+          "take the place of …"
+        ],
+        "tip": "support for 接得到支持的目标。",
+        "tense": {
+          "kind": "present",
+          "target": "竞争力增强现在「提供」支撑（陈述其目前的作用）",
+          "verb": "provides",
+          "reason": "按现在的作用来写，competitiveness 是单数。"
+        },
+        "backbone": "Their growing competitiveness provides strong support for China's economic development."
+      }
+    ]
+  },
+  {
+    "id": "2026062",
+    "title": "餐桌礼仪",
+    "text": "餐桌礼仪（dining etiquette）是中华传统文化的重要组成部分，蕴含着热情有礼的待客之道。为了招待客人，主人会根据客人的口味和喜好准备丰富精致的菜肴。就餐座位的安排非常讲究，主人坐在正对大门的位置，在主人身边就座的是最重要的客人。进餐时，主人会不时地为客人添酒加菜。这种独特的餐桌礼仪已延续了数千年，对促进和谐的人际交往起到了重要作用。",
+    "questions": [
+      "2026062-1",
+      {
+        "id": "2026062-2",
+        "text": "为了招待客人，主人会根据客人的口味和喜好准备丰富精致的菜肴。",
+        "reference": "To entertain guests, the host prepares a rich variety of carefully made dishes according to their tastes and preferences.",
+        "focus": "根据客人的口味和喜好",
+        "options": [
+          "according to …",
+          "regardless of …",
+          "in spite of …",
+          "instead of …"
+        ],
+        "tip": "according to 表示按照某个依据。",
+        "tense": {
+          "kind": "present",
+          "target": "按一般待客习惯，主人「准备」菜肴",
+          "verb": "prepares",
+          "reason": "中文的「会」在这里讲习惯做法。the host 是单数。"
+        },
+        "backbone": "The host prepares dishes according to guests' preferences."
+      },
+      {
+        "id": "2026062-3",
+        "text": "就餐座位的安排非常讲究，主人坐在正对大门的位置，在主人身边就座的是最重要的客人。",
+        "reference": "Seating is arranged with great care. The host sits facing the door, and the most important guest sits beside the host.",
+        "focus": "坐在正对大门的位置",
+        "options": [
+          "sit facing the door",
+          "sit with one's back to the door",
+          "sit far from the door",
+          "sit outside the door"
+        ],
+        "tip": "facing the door 表示面向大门。",
+        "tense": {
+          "kind": "present",
+          "target": "按传统座次，主人「面朝大门坐」",
+          "verb": "sits",
+          "reason": "描述座次习惯，the host 是单数。"
+        },
+        "backbone": "The host sits facing the door."
+      },
+      {
+        "id": "2026062-4",
+        "text": "进餐时，主人会不时地为客人添酒加菜。",
+        "reference": "During the meal, the host refills guests' drinks and offers them more food from time to time.",
+        "focus": "不时地",
+        "options": [
+          "from time to time",
+          "once and for all",
+          "for the last time",
+          "at the same time"
+        ],
+        "tip": "from time to time 表示时不时。保留添酒和加菜两项。",
+        "tense": {
+          "kind": "present",
+          "target": "主人习惯在用餐时「添酒、加菜」",
+          "verb": "refills",
+          "reason": "描述习惯动作，主语是单数，refill 加 -s。"
+        },
+        "backbone": "The host refills guests' drinks and offers them more food from time to time."
+      },
+      {
+        "id": "2026062-5",
+        "text": "这种独特的餐桌礼仪已延续了数千年，对促进和谐的人际交往起到了重要作用。",
+        "reference": "These distinctive customs have continued for thousands of years and have played an important role in promoting harmonious relationships.",
+        "focus": "已延续了数千年",
+        "options": [
+          "continue for thousands of years",
+          "begin thousands of years later",
+          "end after several years",
+          "be limited to one year"
+        ],
+        "tip": "for 接时长。另用 play an important role in 写作用。",
+        "tense": {
+          "kind": "perfect",
+          "target": "这种礼仪「已延续」数千年，今天仍在",
+          "verb": "have continued",
+          "reason": "过去开始，现在仍然存在。以 these customs 作主语。"
+        },
+        "backbone": "These customs have continued for thousands of years."
+      }
+    ]
+  }
+]</script>
+  <script src="./full-bank.js?v=419"></script>
+  <script>
+    (() => {
+      "use strict";
+      const get = id => document.getElementById(id);
+      const questions = JSON.parse(get("exercises").textContent);
+      const authoredPassages = JSON.parse(get("passages").textContent);
+      const byId = new Map(questions.map(q => [q.id, q]));
+      const legacyIds = questions.map(q => q.id);
+      for (const passage of authoredPassages) {
+        for (const item of passage.questions) {
+          if (typeof item !== "string") byId.set(item.id, item);
+        }
+      }
+      const storageKey = "cet4-translation-phrase-trainer:v1";
+      const batchSize = 10;
+      const passages = translationFullBank.map(passage => {
+        const ids = passage.questions.map(item => {
+          if (typeof item === "string") return item;
+          byId.set(item.id, item);
+          return item.id;
+        });
+        return { id: passage.id, title: passage.title, text: passage.text, reference: passage.reference, ids };
+      });
+      const passageById = new Map(passages.map(passage => [passage.id, passage]));
+      const allIds = passages.flatMap(passage => passage.ids);
+      const preferenceKey = storageKey + ":view";
+      const preference = readStored(preferenceKey);
+      let mode = preference?.mode === "passage" ? "passage" : "single";
+      let passageId = passageById.has(preference?.passageId) ? preference.passageId : passages[0].id;
+      let reviewing = preference?.reviewing === true;
+      const passageSelect = get("passage-select");
+      const sentenceSelect = get("sentence-select");
+      for (const passage of passages) {
+        passageSelect.add(new Option(formatExam(passage.id) + (passage.title ? " · " + passage.title : ""), passage.id));
+        const group = document.createElement("optgroup");
+        group.label = formatExam(passage.id) + (passage.title ? " · " + passage.title : "");
+        passage.ids.forEach((id, index) => {
+          const text = byId.get(id).text;
+          group.append(new Option("第 " + (index + 1) + " 句 · " + text.slice(0, 23) + (text.length > 23 ? "…" : ""), id));
+        });
+        sentenceSelect.append(group);
+      }
+      const form = get("form");
+      const tenseForm = get("tense-form");
+      const backboneDraft = get("backbone-draft");
+      const draft = get("draft");
+      const tenseLabels = {
+        present: "一般现在时",
+        past: "一般过去时",
+        perfect: "现在完成时",
+        future: "一般将来时（will + 动词原形）",
+        modal: "情态动词 + 动词原形",
+        presentContinuous: "现在进行时",
+        pastContinuous: "过去进行时",
+        pastPerfect: "过去完成时",
+      };
+      const steps = ["choice-step", "tense-step", "writing-step", "full-step"];
+
+      function formatExam(id) {
+        return id.slice(0, 4) + " 年 " + Number(id.slice(4, 6)) + " 月 · 第 " + id[6] + " 套";
+      }
+      function inPassage() { return mode === "passage" && !reviewing; }
+      function activePassage() { return passageById.get(passageId); }
+      function originalKey() { return mode === "passage" ? storageKey + ":passage:" + passageId : storageKey; }
+      function practiceKey() { return originalKey() + (reviewing ? ":review" : ""); }
+      function defaultIds() { return mode === "passage" ? activePassage().ids : allIds; }
+      function saveView() { writeStored(preferenceKey, { mode, passageId, reviewing }); }
+      function readStored(key) {
+        try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+      }
+      function writeStored(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+      }
+      function newRound(ids = defaultIds(), missed = []) {
+        return { ids, index: 0, seed: Math.floor(Math.random() * 1e9), answers: {}, missed };
+      }
+      function restore() {
+        const saved = readStored(practiceKey());
+        const available = defaultIds();
+        if (saved && Array.isArray(saved.ids) && saved.ids.length &&
+            saved.ids.every(id => available.includes(id)) && Number.isInteger(saved.index) &&
+            saved.index >= 0 && saved.index <= saved.ids.length && saved.answers &&
+            Array.isArray(saved.missed)) {
+          if (mode === "single" && !reviewing && saved.ids.length === legacyIds.length && legacyIds.every((id, index) => id === saved.ids[index])) {
+            saved.ids = [...saved.ids, ...available.filter(id => !legacyIds.includes(id))];
+          }
+          saved.missed = saved.missed.filter(id => available.includes(id));
+          return saved;
+        }
+        if (reviewing) {
+          const missed = (readStored(originalKey())?.missed || []).filter(id => available.includes(id));
+          if (missed.length) return newRound(missed, missed);
+          reviewing = false;
+          saveView();
+          return restore();
+        }
+        return newRound();
+      }
+      let state = restore();
+
+      function save() { writeStored(practiceKey(), state); }
+      function inBatch() { return mode === "single" && !reviewing; }
+      function batchRange() {
+        const position = Math.min(state.index, state.ids.length - 1);
+        const start = Math.floor(position / batchSize) * batchSize;
+        return { start, end: Math.min(start + batchSize, state.ids.length) };
+      }
+      function current() {
+        if (inBatch() && state.batchDone) return undefined;
+        return byId.get(state.ids[state.index]);
+      }
+      function response() { return state.answers[current().id] ??= {}; }
+      function shuffledOrder(choices, seed) {
+        const order = [...choices];
+        for (let i = order.length - 1; i > 0; i--) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const j = seed % (i + 1);
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+        return order;
+      }
+      function renderProgress() {
+        const { start, end } = inBatch() ? batchRange() : { start: 0, end: state.ids.length };
+        const ids = state.ids.slice(start, end);
+        const stats = { phrases: 0, phraseCorrect: 0, tenses: 0, tenseCorrect: 0, translated: 0 };
+        for (const id of ids) {
+          const answer = state.answers[id];
+          if (answer?.checked) {
+            stats.phrases++;
+            if (answer.choice === 0) stats.phraseCorrect++;
+          }
+          if (answer?.tenseChecked) {
+            stats.tenses++;
+            if (answer.tenseChoice === byId.get(id).tense.kind) stats.tenseCorrect++;
+          }
+          if (answer?.revealed && answer.draft?.trim()) stats.translated++;
+        }
+        get("progress").max = ids.length;
+        get("progress").value = inPassage() ? stats.translated : stats.phrases;
+        get("progress").setAttribute("aria-label", inPassage() ? "已完成的译句" : "搭配作答进度");
+        get("progress-text").textContent = "搭配已答 " + stats.phrases + " / " + ids.length + " · 时态已答 " + stats.tenses;
+        if (inPassage()) get("progress-text").textContent += " · 已译 " + stats.translated + " 句";
+        return stats;
+      }
+      function renderOptions({ container, name, values, selected, checked, correct, lang }) {
+        container.replaceChildren(...values.map(([value, text], rank) => {
+          const label = document.createElement("label");
+          label.className = "option";
+          if (checked && value === correct) label.classList.add("correct");
+          if (checked && value === selected && value !== correct) label.classList.add("wrong");
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = name;
+          radio.value = value;
+          radio.checked = value === selected;
+          radio.disabled = checked;
+          const phrase = document.createElement("span");
+          phrase.className = "phrase";
+          phrase.lang = lang;
+          phrase.textContent = String.fromCharCode(65 + rank) + ". " + text;
+          label.append(radio, phrase);
+          return label;
+        }));
+      }
+      function tenseChoices(kind) {
+        return [kind, ...["present", "past", "perfect", "future"].filter(value => value !== kind).slice(0, 3)];
+      }
+      function renderTense(tense, answer, seed) {
+        tenseForm.hidden = !answer.checked;
+        if (!answer.checked) return;
+        get("tense-target").textContent = tense.target;
+        const choices = shuffledOrder(tenseChoices(tense.kind), seed ^ 87423);
+        renderOptions({
+          container: get("tense-options"), name: "tense",
+          values: choices.map(value => [value, tenseLabels[value]]),
+          selected: answer.tenseChoice, checked: answer.tenseChecked,
+          correct: tense.kind, lang: "zh-CN",
+        });
+        get("check-tense").hidden = Boolean(answer.tenseChecked);
+        get("check-tense").disabled = !choices.includes(answer.tenseChoice);
+        get("tense-feedback").hidden = !answer.tenseChecked;
+        if (!answer.tenseChecked) return;
+        const correct = answer.tenseChoice === tense.kind;
+        get("tense-feedback").dataset.wrong = String(!correct);
+        get("tense-heading").textContent = (correct ? "选对了 · " : "参考用法 · ") + tenseLabels[tense.kind] + " · " + tense.verb;
+        get("tense-reason").textContent = tense.reason;
+      }
+      function updateMissed(question, answer) {
+        const missed = new Set(state.missed);
+        if (answer.choice !== 0 || (answer.tenseChecked && answer.tenseChoice !== question.tense.kind)) {
+          missed.add(question.id);
+        } else if (answer.tenseChecked) {
+          missed.delete(question.id);
+        }
+        state.missed = [...missed];
+        if (reviewing && answer.tenseChecked) {
+          const original = readStored(originalKey());
+          if (!original) return;
+          const unresolved = new Set(original.missed);
+          if (missed.has(question.id)) unresolved.add(question.id);
+          else unresolved.delete(question.id);
+          original.missed = [...unresolved];
+          writeStored(originalKey(), original);
+        }
+      }
+      function renderMode() {
+        const passage = inPassage();
+        get("single-mode").setAttribute("aria-pressed", String(!passage && !reviewing));
+        get("passage-mode").setAttribute("aria-pressed", String(passage));
+        get("start-review").hidden = reviewing || state.missed.length === 0;
+        get("exit-review").hidden = !reviewing;
+        get("passage-control").hidden = !passage;
+        get("sentence-control").hidden = passage || reviewing;
+        passageSelect.value = passageId;
+        get("passage-original").hidden = !passage;
+        get("passage-text").textContent = passage ? activePassage().text : "";
+        get("mode-instructions").textContent = passage
+          ? "选一篇真题，逐句选短语和时态、写主干、补整句。做完可核对整篇译文。"
+          : reviewing ? "复练这轮选错的句子，完成后可返回原练习。"
+            : "单句每组 10 句，全库 419 句。先选搭配和时态，再写主干或补成整句。";
+      }
+      function renderWholeReview() {
+        get("whole-review").hidden = !inPassage();
+        if (!inPassage()) return;
+        const combined = state.ids.map(id => (state.answers[id]?.draft || "").trim()).join(" ");
+        get("whole-draft").value = state.wholeDraft ?? combined;
+        get("whole-comparison").hidden = !state.wholeRevealed;
+        get("whole-reference").textContent = state.wholeRevealed
+          ? (activePassage().reference || state.ids.map(id => byId.get(id).reference).join(" ")) : "";
+      }
+      function render() {
+        const question = current();
+        const batch = inBatch() ? batchRange() : null;
+        renderMode();
+        const stats = renderProgress();
+        get("problem").hidden = !question;
+        get("done").hidden = Boolean(question);
+        for (const id of steps) get(id).removeAttribute("aria-current");
+        if (!question) {
+          sentenceSelect.selectedIndex = -1;
+          let heading = inPassage() ? "整篇完成" : "复练完成";
+          if (batch) heading = "第 " + (batch.start / batchSize + 1) + " 组完成";
+          get("done").querySelector("h2").textContent = heading;
+          get("score").textContent = "搭配答对 " + stats.phraseCorrect + " / " + stats.phrases +
+            " · 时态答对 " + stats.tenseCorrect + " / " + stats.tenses +
+            (inPassage() ? "" : " · 待复练 " + state.missed.length + " 题");
+          get("review").hidden = state.missed.length === 0;
+          get("next-batch").hidden = !batch || batch.end === state.ids.length;
+          get("restart").hidden = Boolean(batch);
+          get("restart").textContent = reviewing ? "返回原练习" : inPassage() ? "重练本篇" : "再练一轮";
+          get("back").textContent = batch ? "回看本组最后一句" : inPassage() ? "回看最后一句" : "回看最后一题";
+          renderWholeReview();
+          return;
+        }
+        const answer = response();
+        const checked = answer.checked === true;
+        const selected = Number.isInteger(answer.choice);
+        sentenceSelect.value = question.id;
+        const title = inPassage() && activePassage().title;
+        get("source").textContent = formatExam(question.id) + (title ? " · " + title : "");
+        get("number").textContent = batch
+          ? "第 " + (batch.start / batchSize + 1) + " 组 · " + (state.index - batch.start + 1) + " / " + (batch.end - batch.start)
+          : (state.index + 1) + " / " + state.ids.length;
+        const cut = question.text.indexOf(question.focus);
+        const marked = document.createElement("mark");
+        marked.textContent = question.focus;
+        if (question.focus && cut >= 0) {
+          get("prompt").replaceChildren(question.text.slice(0, cut), marked, question.text.slice(cut + question.focus.length));
+        } else {
+          get("prompt").textContent = question.text;
+        }
+        get("choice-prompt").textContent = question.mode === "match"
+          ? "哪个英文主干与原句相符？" : "哪个搭配最适合标亮的部分？";
+        const seed = state.seed ^ Number(question.id.replace("-", ""));
+        renderOptions({
+          container: get("options"), name: "phrase",
+          values: shuffledOrder(question.options.entries(), seed),
+          selected: answer.choice, checked, correct: 0, lang: "en",
+        });
+        get("previous").disabled = state.index === (batch?.start ?? 0);
+        get("previous").textContent = inPassage() ? "上一句" : "上一题";
+        get("check").hidden = checked;
+        get("check").disabled = !selected;
+        get("feedback").hidden = !checked;
+        if (checked) {
+          get("feedback").dataset.wrong = String(answer.choice !== 0);
+          get("feedback-heading").textContent = answer.choice === 0 ? "选对了" : "正确搭配是 " + question.options[0];
+          get("feedback-text").textContent = question.tip;
+        }
+        renderTense(question.tense, answer, seed);
+        const ready = checked && (answer.tenseChecked || answer.writing);
+        get("write-actions").hidden = !ready || Boolean(answer.writing);
+        get("write").hidden = Boolean(answer.writing);
+        get("next-actions").hidden = !ready || (inPassage() && !answer.revealed);
+        const last = state.index === (batch?.end ?? state.ids.length) - 1;
+        get("next").textContent = inPassage()
+          ? (last ? "查看整篇" : "下一句")
+          : (last ? (batch ? "查看本组成绩" : "查看本轮成绩") : "下一题");
+        get("written").hidden = !answer.writing;
+        backboneDraft.value = answer.backboneDraft || "";
+        get("compare-backbone").hidden = Boolean(answer.backboneRevealed);
+        get("compare-backbone").disabled = !backboneDraft.value.trim();
+        get("backbone-comparison").hidden = !answer.backboneRevealed;
+        get("backbone-reference").textContent = answer.backboneRevealed ? question.backbone : "";
+        get("expand-actions").hidden = !answer.backboneRevealed || Boolean(answer.fullWriting);
+        get("full-writing").hidden = !answer.fullWriting;
+        draft.value = answer.draft || "";
+        get("compare").hidden = Boolean(answer.revealed);
+        get("compare").disabled = !draft.value.trim();
+        get("comparison").hidden = !answer.revealed;
+        get("reference").textContent = answer.fullWriting && answer.revealed ? question.reference : "";
+        get("sentence-checks").textContent = answer.revealed ? detailChecklist(question.text) : "";
+        let step = "choice-step";
+        if (checked) step = ready ? "writing-step" : "tense-step";
+        if (answer.fullWriting) step = "full-step";
+        get(step).setAttribute("aria-current", "step");
+      }
+      form.addEventListener("change", event => {
+        if (event.target.name !== "phrase" || response().checked) return;
+        response().choice = Number(event.target.value);
+        save();
+        get("check").disabled = false;
+      });
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const q = current();
+        const answer = response();
+        if (!Number.isInteger(answer.choice) || answer.checked) return;
+        answer.checked = true;
+        updateMissed(q, answer);
+        save();
+        render();
+        get("feedback").focus();
+      });
+      tenseForm.addEventListener("change", event => {
+        const answer = response();
+        if (event.target.name !== "tense" || answer.tenseChecked) return;
+        answer.tenseChoice = event.target.value;
+        save();
+        get("check-tense").disabled = false;
+      });
+      tenseForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const question = current();
+        const answer = response();
+        if (!answer.checked || answer.tenseChecked || !tenseChoices(question.tense.kind).includes(answer.tenseChoice)) return;
+        answer.tenseChecked = true;
+        updateMissed(question, answer);
+        save();
+        render();
+        get("tense-feedback").focus();
+      });
+      function move(index) {
+        state.index = index;
+        state.batchDone = false;
+        save();
+        render();
+        if (current()) get("prompt").focus();
+        else get("done").querySelector("h2").focus();
+      }
+      get("next").addEventListener("click", () => {
+        const batch = inBatch() ? batchRange() : null;
+        if (!batch || state.index + 1 < batch.end) {
+          move(state.index + 1);
+          return;
+        }
+        const missing = state.ids.slice(batch.start, batch.end).findIndex(id => {
+          const answer = state.answers[id];
+          return !answer?.checked || !answer.tenseChecked;
+        });
+        if (missing >= 0) {
+          move(batch.start + missing);
+          return;
+        }
+        state.batchDone = true;
+        save();
+        render();
+        get("done").querySelector("h2").focus();
+      });
+      get("next-batch").addEventListener("click", () => move(batchRange().end));
+      get("previous").addEventListener("click", () => move(state.index - 1));
+      get("back").addEventListener("click", () => move((inBatch() ? batchRange().end : state.ids.length) - 1));
+      get("write").addEventListener("click", () => {
+        if (!response().checked || !response().tenseChecked) return;
+        response().writing = true;
+        save();
+        render();
+        backboneDraft.focus();
+      });
+      backboneDraft.addEventListener("input", () => {
+        response().backboneDraft = backboneDraft.value;
+        save();
+        get("compare-backbone").disabled = !backboneDraft.value.trim();
+      });
+      get("compare-backbone").addEventListener("click", () => {
+        const answer = response();
+        if (!answer.writing || !backboneDraft.value.trim()) return;
+        answer.backboneRevealed = true;
+        save();
+        render();
+        get("backbone-comparison").focus();
+      });
+      get("expand").addEventListener("click", () => {
+        const answer = response();
+        if (!answer.backboneRevealed) return;
+        answer.fullWriting = true;
+        if (!answer.draft?.trim()) answer.draft = answer.backboneDraft;
+        save();
+        render();
+        draft.focus();
+      });
+      draft.addEventListener("input", () => {
+        response().draft = draft.value;
+        save();
+        get("compare").disabled = !draft.value.trim();
+      });
+      get("compare").addEventListener("click", () => {
+        if (!draft.value.trim() || !response().fullWriting) return;
+        response().revealed = true;
+        save();
+        render();
+        get("comparison").focus();
+      });
+      function restart(ids) {
+        state = newRound(ids, state.missed);
+        move(0);
+      }
+      function detailChecklist(text) {
+        const details = [];
+        if (/d|万|亿|百分|之一|约/.test(text)) details.push("数字、单位和范围");
+        if (/以前|之后|之前|如今|目前|以来|长期|近年来|曾|已经|截至|直到|从来/.test(text)) details.push("时间和先后");
+        if (/为了|以便|使得|以使|因此|由于|因为|所以|通过/.test(text)) details.push("因果、目的和方式");
+        if (/然而|尽管|但是|虽然|不仅|不仅仅|而且|却|只有|才能|还|以及/.test(text)) details.push("转折与并列");
+        return "对照原句核对 " + (details.length ? details.join("、") : "主体、动作和对象");
+      }
+      function changeView(nextMode, nextPassage = passageId) {
+        if (mode === nextMode && passageId === nextPassage && !reviewing) return;
+        reviewing = false;
+        mode = nextMode;
+        passageId = nextPassage;
+        saveView();
+        state = restore();
+        get("passage-original").open = false;
+        render();
+      }
+      get("single-mode").addEventListener("click", () => changeView("single"));
+      get("passage-mode").addEventListener("click", () => changeView("passage"));
+      get("start-review").addEventListener("click", startReview);
+      get("exit-review").addEventListener("click", () => changeView(mode));
+      passageSelect.addEventListener("change", () => changeView("passage", passageSelect.value));
+      sentenceSelect.addEventListener("change", () => {
+        const id = sentenceSelect.value;
+        if (!state.ids.includes(id)) {
+          state.ids = [...new Set([...state.ids, ...allIds])];
+        }
+        move(state.ids.indexOf(id));
+      });
+      get("whole-draft").addEventListener("input", event => {
+        state.wholeDraft = event.target.value;
+        save();
+      });
+      get("compare-whole").addEventListener("click", () => {
+        state.wholeRevealed = true;
+        save();
+        renderWholeReview();
+        get("whole-comparison").focus();
+      });
+      function startReview() {
+        if (!state.missed.length) return;
+        const missed = [...state.missed];
+        reviewing = true;
+        saveView();
+        state = newRound(missed, missed);
+        move(0);
+      }
+      get("review").addEventListener("click", startReview);
+      get("restart").addEventListener("click", () => {
+        if (reviewing) changeView(mode);
+        else restart(defaultIds());
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

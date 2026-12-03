@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "passageId": "55c2f432ef84",
+  "questions": {
+    "201912146": {
+      "stem": [
+        "Knowledge-Based Artificial Intelligence"
+      ],
+      "locator": {
+        "paragraph": 1,
+        "text": "Knowledge-Based Artificial Intelligence"
+      },
+      "evidence": [
+        {
+          "paragraph": 1,
+          "text": "in the online class"
+        },
+        {
+          "paragraph": 1,
+          "text": "This online course"
+        }
+      ],
+      "optionMarks": {
+        "A": [
+          "a robot",
+          "answer students’ questions"
+        ],
+        "B": [
+          "a course",
+          "learn online"
+        ]
+      },
+      "answer": "B",
+      "matches": [
+        {"source":"This online course","option":"a course"},
+        {"source":"online class","option":"learn online"}
+      ],
+      "notes": [
+        "划课程名。题目问它是什么，回文找这个名字前后的类别词。",
+        "在 P1 找到全名。扫前面的 `online class`，再看下一句开头。",
+        "看到 `This online course`。`This` 回指刚出现的课程名，圈 `course` 就够。",
+        "A 的 `robot` 对应同段另一个对象 `teaching assistant`。B 对准的是课程。"
+      ]
+    },
+    "201912147": {
+      "stem": [
+        "problem",
+        "Professor Goel"
+      ],
+      "locator": {
+        "paragraph": 1,
+        "text": "already had eight teaching assistants"
+      },
+      "evidence": [
+        {
+          "paragraph": 1,
+          "text": "wasn't enough"
+        },
+        {
+          "paragraph": 1,
+          "text": "overwhelming number"
+        },
+        {
+          "paragraph": 1,
+          "text": "daily questions"
+        }
+      ],
+      "optionMarks": {
+        "C": [
+          "Students’ questions",
+          "too many to handle"
+        ],
+        "D": [
+          "dropped out",
+          "his course"
+        ]
+      },
+      "answer": "C",
+      "matches": [
+        {"source":"daily questions","option":"Students’ questions"},
+        {"source":"wasn't enough","option":"too many to handle"}
+      ],
+      "notes": [
+        "划 `Professor Goel` 和 `problem`。人名定位，`problem` 提醒你找困难。",
+        "P1 看见 `eight teaching assistants`，继续读同句的 `but`。",
+        "`but` 后先圈 `wasn't enough`，往右读到 `daily questions`。把这两个记号留在一起。",
+        "D 的 `dropped out` 在下一段。那句说的是 `online courses` 泛指。"
+      ]
+    },
+    "201912148": {
+      "stem": [
+        "Jill Watson"
+      ],
+      "locator": {
+        "paragraph": 3,
+        "text": "developed several versions of Jill Watson"
+      },
+      "evidence": [
+        {
+          "paragraph": 3,
+          "text": "wasn’t too great"
+        },
+        {
+          "paragraph": 3,
+          "text": "correctly 97%"
+        },
+        {
+          "paragraph": 3,
+          "text": "didn’t know she was a computer"
+        }
+      ],
+      "optionMarks": {
+        "A": [
+          "turned out",
+          "a great success"
+        ],
+        "C": [
+          "unwelcome",
+          "at first"
+        ],
+        "D": [
+          "released online",
+          "as an experiment"
+        ]
+      },
+      "answer": "A",
+      "matches": [
+        {"source":"correctly 97%","option":"a great success"}
+      ],
+      "notes": [
+        "`Jill Watson` 出现多次，找连续写它怎么训练、表现如何的段。",
+        "P3 首句命中名字。看到 `At first`，继续找训练以后的结果。",
+        "从 `At first` 跳到 `After` 后的结果，圈 `correctly 97%`。",
+        "D 的 `released online` 能对上；多加的 `as an experiment` 找不到依据。"
+      ]
+    },
+    "201912149": {
+      "stem": [
+        "students",
+        "feel",
+        "Jill Watson"
+      ],
+      "locator": {
+        "paragraph": 3,
+        "text": "were interacting with the virtual assistant"
+      },
+      "evidence": [
+        {
+          "paragraph": 3,
+          "text": "couldn’t tell it apart"
+        },
+        {
+          "paragraph": 3,
+          "text": "from a real human being"
+        }
+      ],
+      "optionMarks": {
+        "A": [
+          "too artificial"
+        ],
+        "D": [
+          "could not tell",
+          "a real person"
+        ]
+      },
+      "answer": "D",
+      "matches": [
+        {"source":"couldn’t tell it apart","option":"could not tell"},
+        {"source":"from a real human being","option":"a real person"}
+      ],
+      "notes": [
+        "划 `students` 和 `Jill Watson`。找到两边同框后，用 `feel` 决定读哪个谓语。",
+        "先看到 `were interacting`，沿同一句的 `and` 找第二个谓语。",
+        "`were interacting` 是在做什么。题目问 `feel`，圈后面的 `couldn’t tell it apart`。",
+        "A 的 `too artificial` 和 `couldn’t tell` 方向相反。"
+      ]
+    },
+    "201912150": {
+      "stem": [
+        "plan",
+        "next",
+        "Jill Watson"
+      ],
+      "locator": {
+        "paragraph": 4,
+        "text": "virtual assistant next year"
+      },
+      "evidence": [
+        {
+          "paragraph": 4,
+          "text": "take over answering"
+        },
+        {
+          "paragraph": 4,
+          "text": "40% of all the questions"
+        }
+      ],
+      "optionMarks": {
+        "B": [
+          "Feed her",
+          "new questions"
+        ],
+        "C": [
+          "Assign her",
+          "answer more"
+        ]
+      },
+      "answer": "C",
+      "matches": [
+        {"source":"take over answering","option":"answer more"}
+      ],
+      "notes": [
+        "划 `plan`、`next`，找未来安排。用 `Jill Watson` 锁定对象。",
+        "在 P4 找 `next year`；同句里还有 `goal`。",
+        "从 `goal` 往右圈 `take over answering` 和它带的 `40%`。",
+        "B 的 `Feed her` 是前面做过的动作。用 `next year` 排掉它。"
+      ]
+    }
+  }
+}

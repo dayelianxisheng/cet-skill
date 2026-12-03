@@ -1,12 +1,15 @@
 const STORAGE_KEY = "cet4-locator-training-v2";
 
 const dom = {};
+const availableDemonstrations = new Set();
 let corpus = null;
 let currentPassageIndex = 0;
 let currentQuestionIndex = 0;
 let pendingArticleSelection = null;
 let state = loadState();
 let toastTimer = null;
+let demonstration = null;
+let demonstrationStep = 0;
 
 document.addEventListener("DOMContentLoaded", init);
 
@@ -18,10 +21,16 @@ async function init() {
     if (!response.ok) throw new Error("题库文件读取失败");
     corpus = await response.json();
     populatePassageSelect();
-    const initial = initialQuestion();
+    const demonstrationId = new URLSearchParams(location.search).get("demo");
+    const demonstrationIndex = demonstrationId
+      ? corpus.passages.findIndex((item) => item.id === demonstrationId) : -1;
+    const initial = demonstrationIndex >= 0
+      ? { passageIndex: demonstrationIndex, questionIndex: 0 } : initialQuestion();
     currentPassageIndex = initial.passageIndex;
     currentQuestionIndex = initial.questionIndex;
     renderAll();
+    if (demonstrationIndex >= 0) await openDemonstration();
+    else refreshDemonstrationAvailability();
   } catch (error) {
     dom.datasetStats.textContent = "题库载入失败，请刷新页面";
     showToast(error.message);
@@ -38,7 +47,10 @@ function cacheDom() {
     "optionsDetails", "optionsList", "clearOptionMarksButton",
     "locatorSentenceButton", "evidenceList", "propositionInput",
     "answerLocked", "answerRevealed", "revealAnswerButton", "answerLetter", "answerText",
-    "previousPassageButton", "nextPassageButton", "completeButton", "toast"
+    "previousPassageButton", "nextPassageButton", "completeButton", "toast",
+    "demonstrationPanel", "openDemonstrationButton", "closeDemonstrationButton",
+    "demonstrationSteps", "demonstrationMatches", "demonstrationNote",
+    "showDemonstrationEvidenceButton", "nextDemonstrationButton"
   ].forEach((id) => { dom[id] = document.getElementById(id); });
 }
 
@@ -46,7 +58,10 @@ function bindEvents() {
   dom.passageSelect.addEventListener("change", () => {
     goToQuestion({ passageIndex: Number(dom.passageSelect.value), questionIndex: 0 });
   });
-  dom.modeSelect.addEventListener("change", applyMode);
+  dom.modeSelect.addEventListener("change", () => {
+    applyMode();
+    renderQuestion();
+  });
   dom.questionNav.addEventListener("click", (event) => {
     const button = event.target.closest("[data-question-index]");
     if (!button) return;
@@ -83,6 +98,15 @@ function bindEvents() {
   dom.completeButton.addEventListener("click", completeAndNext);
   dom.exportButton.addEventListener("click", exportProgress);
   dom.importInput.addEventListener("change", importProgress);
+  dom.openDemonstrationButton.addEventListener("click", openDemonstration);
+  dom.closeDemonstrationButton.addEventListener("click", closeDemonstration);
+  dom.demonstrationSteps.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-demonstration-step]");
+    if (!demonstration || !button) return;
+    showDemonstrationStep(Number(button.dataset.demonstrationStep));
+  });
+  dom.showDemonstrationEvidenceButton.addEventListener("click", () => scrollToDemonstrationMark(true));
+  dom.nextDemonstrationButton.addEventListener("click", advanceDemonstration);
 
   document.addEventListener("mousedown", (event) => {
     if (!dom.selectionToolbar.contains(event.target) && !dom.articleBody.contains(event.target)) hideArticleToolbar();
@@ -100,8 +124,7 @@ function defaultRecord() {
   };
 }
 function record() {
-  if (!state.records[recordKey()]) state.records[recordKey()] = defaultRecord();
-  return state.records[recordKey()];
+  return state.records[recordKey()] ?? defaultRecord();
 }
 
 function loadState() {
@@ -113,15 +136,18 @@ function loadState() {
   }
 }
 function saveState() {
+  if (demonstration) return;
   state.lastQuestionKey = recordKey();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 function updateCurrent(patch) {
-  Object.assign(record(), patch);
+  if (demonstration) return;
+  state.records[recordKey()] = { ...record(), ...patch };
   saveState();
   renderProgress();
   renderNav();
   renderStatus();
+  renderDemonstrationPanel();
 }
 
 function populatePassageSelect() {
@@ -162,6 +188,7 @@ function initialQuestion() {
 }
 
 function renderAll() {
+  renderDemonstrationPanel();
   dom.passageSelect.value = String(currentPassageIndex);
   renderArticle();
   renderNav();
@@ -169,6 +196,204 @@ function renderAll() {
   renderProgress();
   renderPagination();
   applyMode();
+}
+
+function hasCompletedChoices() {
+  return passage().questions.every((item) => state.records[`${passage().id}:${item.id}`]?.selectedAnswer);
+}
+
+function demonstrationPath(item) {
+  return `data/demonstrations/${encodeURIComponent(item.id)}.json`;
+}
+
+async function refreshDemonstrationAvailability() {
+  const item = passage();
+  try {
+    const response = await fetch(demonstrationPath(item), { method: "HEAD", cache: "no-store" });
+    if (response.ok) availableDemonstrations.add(item.id);
+    if (response.status === 404) availableDemonstrations.delete(item.id);
+    if (passage() === item) renderDemonstrationPanel();
+  } catch {
+    // The rest of the reading page stays usable if the availability check fails.
+  }
+}
+
+async function openDemonstration() {
+  if (demonstration) return;
+  const item = passage();
+  dom.openDemonstrationButton.disabled = true;
+  try {
+    const response = await fetch(demonstrationPath(item), { cache: "no-store" });
+    if (passage() !== item) return;
+    if (response.status === 404) {
+      availableDemonstrations.delete(item.id);
+      renderDemonstrationPanel();
+      showToast("本篇示范还没制作。你可以在 Codex 里说“复盘本篇并做示范”。");
+      return;
+    }
+    if (!response.ok) throw new Error("示范文件读取失败");
+    const prepared = prepareDemonstration(item, await response.json());
+    if (passage() !== item) return;
+    availableDemonstrations.add(item.id);
+    demonstration = prepared;
+    goToQuestion({ passageIndex: currentPassageIndex, questionIndex: 0 });
+    dom.articleBody.scrollTop = 0;
+    dom.demonstrationSteps.querySelector("button").focus();
+  } catch (error) {
+    if (passage() === item) showToast(`示范加载失败：${error.message}`);
+  } finally {
+    dom.openDemonstrationButton.disabled = false;
+  }
+}
+
+function clearDemonstrationLink() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has("demo")) return;
+  url.searchParams.delete("demo");
+  history.replaceState(history.state, "", url);
+}
+
+function closeDemonstration() {
+  demonstration = null;
+  clearDemonstrationLink();
+  renderAll();
+  dom.openDemonstrationButton.focus();
+}
+
+function showDemonstrationStep(step) {
+  demonstrationStep = step;
+  renderDemonstrationPanel();
+  renderQuestion();
+  scrollToDemonstrationMark();
+}
+
+function advanceDemonstration() {
+  if (!demonstration) return;
+  if (demonstrationStep < 3) {
+    showDemonstrationStep(demonstrationStep + 1);
+  } else if (currentQuestionIndex + 1 < passage().questions.length) {
+    goToQuestion({ passageIndex: currentPassageIndex, questionIndex: currentQuestionIndex + 1 });
+    dom.articleBody.scrollTop = 0;
+  } else {
+    closeDemonstration();
+  }
+}
+
+function quoteRange(text, quote) {
+  const start = typeof quote === "string" && quote ? text.indexOf(quote) : -1;
+  if (start < 0 || text.indexOf(quote, start + 1) !== -1) throw new Error(`找不到唯一划线片段「${quote}」`);
+  return [start, start + quote.length];
+}
+
+function prepareDemonstration(item, data) {
+  if (data.version !== 1 || data.passageId !== item.id) throw new Error("示范与当前文章不匹配");
+  const paragraphs = articleStructure(item.text);
+  function articleRange({ paragraph, text }) {
+    const block = paragraphs[paragraph - 1];
+    if (!block) throw new Error("示范段落与原文不匹配");
+    const [start, end] = quoteRange(item.text.slice(block.start, block.end), text);
+    return { start: block.start + start, end: block.start + end, text };
+  }
+  return Object.fromEntries(item.questions.map((question) => {
+    const example = data.questions?.[question.id];
+    if (!example || example.answer !== question.answer.label || !example.answer
+      || !Array.isArray(example.notes) || example.notes.length !== 4
+      || !example.notes.every((note) => typeof note === "string" && note.trim())) {
+      throw new Error(`第 ${question.number} 题的示范不完整`);
+    }
+    if (!example.stem?.length || !example.evidence?.length) {
+      throw new Error(`第 ${question.number} 题缺少题干划线或原文证据`);
+    }
+    const location = articleRange(example.locator);
+    const sentence = paragraphs[example.locator.paragraph - 1].sentences.find(
+      (line) => line.start <= location.start && line.end >= location.end
+    );
+    if (!sentence) throw new Error(`第 ${question.number} 题的定位需要落在同一句内`);
+    const optionMarks = Object.entries(example.optionMarks ?? {});
+    if (!example.optionMarks?.[example.answer]?.length
+      || !optionMarks.some(([label, quotes]) => label !== example.answer && quotes?.length)) {
+      throw new Error(`第 ${question.number} 题需要标记正确项和至少一个干扰项`);
+    }
+    const optionUnderlines = Object.fromEntries(optionMarks.map(([label, quotes]) => {
+      const option = question.options.find((item) => item.label === label);
+      if (!option) throw new Error(`第 ${question.number} 题的示范选项不存在`);
+      return [label, quotes.map((quote) => quoteRange(option.text, quote))];
+    }));
+    const matches = example.matches ?? [];
+    for (const { source, option } of matches) {
+      const sourceIsMarked = source && example.evidence.some(({ text }) => text.includes(source));
+      const optionIsMarked = option && example.optionMarks[example.answer].some((text) => text.includes(option));
+      if (!sourceIsMarked || !optionIsMarked) throw new Error(`第 ${question.number} 题的原文和选项对照需要落在划线内`);
+    }
+    return [question.id, {
+      stemUnderlines: example.stem.map((quote) => quoteRange(question.stem, quote)),
+      locatorSentence: {
+        globalSentence: sentence.globalSentence,
+        paragraph: sentence.paragraph,
+        sentence: sentence.sentenceInParagraph,
+      },
+      evidence: example.evidence.map(articleRange),
+      optionUnderlines,
+      selectedAnswer: example.answer,
+      notes: example.notes,
+      matches,
+    }];
+  }));
+}
+
+function displayedRecord() {
+  if (!demonstration) return record();
+  const example = demonstration[question().id];
+  return {
+    ...defaultRecord(),
+    stemUnderlines: example.stemUnderlines,
+    locatorSentence: demonstrationStep >= 1 ? example.locatorSentence : null,
+    evidence: demonstrationStep >= 2 ? example.evidence : [],
+    optionUnderlines: demonstrationStep >= 3 ? example.optionUnderlines : {},
+    selectedAnswer: demonstrationStep >= 3 ? example.selectedAnswer : "",
+  };
+}
+
+function renderDemonstrationPanel() {
+  const active = Boolean(demonstration);
+  dom.demonstrationPanel.hidden = !active && !availableDemonstrations.has(passage().id) && !hasCompletedChoices();
+  dom.openDemonstrationButton.hidden = active;
+  dom.closeDemonstrationButton.hidden = !active;
+  dom.demonstrationSteps.hidden = !active;
+  dom.modeSelect.disabled = active;
+  dom.importInput.disabled = active;
+  document.body.classList.toggle("demonstration-mode", active);
+  if (!active) return;
+  dom.demonstrationSteps.querySelectorAll("[data-demonstration-step]").forEach((button) => {
+    button.setAttribute("aria-pressed", Number(button.dataset.demonstrationStep) === demonstrationStep);
+  });
+  const example = demonstration[question().id];
+  const matches = demonstrationStep === 3 ? example.matches : [];
+  dom.demonstrationMatches.hidden = !matches.length;
+  dom.demonstrationMatches.querySelector("tbody").innerHTML = matches.map(({ source, option }) =>
+    `<tr><td>${escapeHtml(source)}</td><td>${escapeHtml(option)}</td></tr>`
+  ).join("");
+  dom.demonstrationNote.replaceChildren(...example.notes[demonstrationStep].split(/\x60([^\x60]+)\x60/).map((part, index) => {
+    if (index % 2 === 0) return part;
+    const clue = document.createElement("span");
+    clue.className = "demonstration-clue";
+    clue.textContent = part;
+    return clue;
+  }));
+  dom.showDemonstrationEvidenceButton.hidden = demonstrationStep === 0;
+  dom.nextDemonstrationButton.textContent = demonstrationStep < 3 ? "下一步"
+    : currentQuestionIndex + 1 < passage().questions.length ? "下一题示范"
+      : "回到我的作答";
+}
+
+function scrollToDemonstrationMark(bringArticleIntoView = false) {
+  if (!demonstration || demonstrationStep === 0) return;
+  const article = dom.articleBody;
+  const target = (demonstrationStep >= 2 && article.querySelector(".sentence mark"))
+    || article.querySelector(".locator-selected");
+  if (!target) return;
+  if (bringArticleIntoView) article.scrollIntoView({ block: "nearest" });
+  article.scrollTop += target.getBoundingClientRect().top - article.getBoundingClientRect().top - 45;
 }
 
 function articleStructure(text) {
@@ -229,8 +454,11 @@ function allEvidenceForPassage() {
 
 function renderArticleHighlights() {
   const text = passage().text;
-  const evidence = allEvidenceForPassage().filter((item) => item.start < item.end);
-  const selected = record().locatorSentence;
+  const saved = displayedRecord();
+  const evidence = demonstration ? saved.evidence.map((item) => ({
+    ...item, qIndex: currentQuestionIndex, number: question().number,
+  })) : allEvidenceForPassage().filter((item) => item.start < item.end);
+  const selected = saved.locatorSentence;
   const fragment = document.createDocumentFragment();
   articleStructure(text).forEach((paragraph) => {
     const block = document.createElement("p");
@@ -354,7 +582,7 @@ function selectedUnderlineRange(element) {
 }
 
 function captureStemSelection(event) {
-  if (event.button !== 0) return;
+  if (demonstration || event.button !== 0) return;
   const range = selectedUnderlineRange(dom.questionStem);
   if (!range) return;
   const stem = question().stem;
@@ -364,7 +592,7 @@ function captureStemSelection(event) {
 }
 
 function captureOptionSelection(event) {
-  if (event.button !== 0) return;
+  if (demonstration || event.button !== 0) return;
   const element = event.target.closest("[data-option-text]");
   if (!element) return;
   const range = selectedUnderlineRange(element);
@@ -386,7 +614,7 @@ function renderOptions(item, saved) {
     if (saved.revealed && option.label === item.answer.label) classes.push("correct");
     if (saved.revealed && saved.selectedAnswer === option.label && option.label !== item.answer.label) classes.push("wrong");
     return `<li class="${classes.join(" ")}">
-      <button class="option-choice" data-answer-option="${escapeHtml(option.label)}" type="button"
+      <button class="option-choice" data-answer-option="${escapeHtml(option.label)}" type="button" ${demonstration ? "disabled" : ""}
         aria-pressed="${saved.selectedAnswer === option.label}" aria-label="选择 ${escapeHtml(option.label)} 项">
         ${escapeHtml(option.label)}
       </button>
@@ -405,7 +633,7 @@ function renderOptions(item, saved) {
 
 function renderQuestion() {
   const item = question();
-  const saved = record();
+  const saved = displayedRecord();
   dom.questionBadge.textContent = `Q${item.number}`;
   renderQuestionStem(item, saved);
   renderOptions(item, saved);
@@ -414,7 +642,8 @@ function renderQuestion() {
   dom.answerRevealed.hidden = !saved.revealed;
   dom.answerLetter.textContent = item.answer.label || "—";
   dom.answerText.textContent = item.answer.text || item.options.find((option) => option.label === item.answer.label)?.text || "暂无答案文本";
-  dom.optionsDetails.open = dom.modeSelect.value !== "blind";
+  dom.optionsDetails.hidden = Boolean(demonstration) && demonstrationStep < 3;
+  dom.optionsDetails.open = demonstration ? demonstrationStep === 3 : dom.modeSelect.value !== "blind";
   renderLocatorSentence();
   renderEvidenceList();
   renderArticleHighlights();
@@ -424,7 +653,9 @@ function renderQuestion() {
 function renderStatus() {
   const saved = record();
   dom.questionStatus.className = "status-pill";
-  if (saved.completed) {
+  if (demonstration) {
+    dom.questionStatus.textContent = "示范";
+  } else if (saved.completed) {
     dom.questionStatus.textContent = "已完成";
     dom.questionStatus.classList.add("complete");
   } else if (hasWork(saved)) dom.questionStatus.textContent = "进行中";
@@ -442,6 +673,7 @@ function renderProgress() {
 }
 
 function chooseLocatorSentence(event) {
+  if (demonstration) return;
   if (!window.getSelection()?.isCollapsed) return;
   const sentence = event.target.closest(".sentence");
   if (!sentence) return;
@@ -462,6 +694,7 @@ function renderLocatorSentence() {
 }
 
 function captureArticleSelection(event) {
+  if (demonstration) return;
   const selection = window.getSelection();
   if (!selection || selection.isCollapsed || !selection.rangeCount) return;
   const range = selection.getRangeAt(0);
@@ -490,17 +723,17 @@ function endpointOffset(container, offset) {
 }
 
 function savePendingEvidence() {
-  if (!pendingArticleSelection) return;
+  if (demonstration || !pendingArticleSelection) return;
   const saved = record();
   const duplicate = saved.evidence.some((item) => item.start === pendingArticleSelection.start && item.end === pendingArticleSelection.end);
-  if (!duplicate) saved.evidence.push({ ...pendingArticleSelection, id: makeId() });
-  saveState();
+  if (!duplicate) updateCurrent({ evidence: [...saved.evidence, { ...pendingArticleSelection, id: makeId() }] });
   clearBrowserSelection(); hideArticleToolbar();
-  renderQuestion(); renderNav();
+  renderQuestion();
   showToast(duplicate ? "这段证据已经保存过了" : "已保存为本题证据");
 }
 
 function handleOptionClick(event) {
+  if (demonstration) return;
   const answerButton = event.target.closest("[data-answer-option]");
   if (!answerButton) return;
   const label = answerButton.dataset.answerOption;
@@ -525,14 +758,15 @@ function renderEvidenceList() {
 }
 function removeEvidence(event) {
   const button = event.target.closest("[data-remove-evidence]");
-  if (!button) return;
-  record().evidence = record().evidence.filter((item) => item.id !== button.dataset.removeEvidence);
-  saveState(); renderQuestion(); renderNav();
+  if (demonstration || !button) return;
+  updateCurrent({ evidence: record().evidence.filter((item) => item.id !== button.dataset.removeEvidence) });
+  renderQuestion();
 }
 function clearEvidence() {
+  if (demonstration) return;
   if (!record().evidence.length) return showToast("本题还没有划线证据");
-  record().evidence = [];
-  saveState(); renderQuestion(); renderNav();
+  updateCurrent({ evidence: [] });
+  renderQuestion();
   showToast("已清除本题全部划线");
 }
 
@@ -556,15 +790,24 @@ function nextQuestion() {
 
 function goToQuestion(target) {
   if (!target) return;
+  const wasDemonstration = Boolean(demonstration);
   const changedPassage = target.passageIndex !== currentPassageIndex;
+  if (changedPassage) {
+    demonstration = null;
+    clearDemonstrationLink();
+  }
+  demonstrationStep = 0;
   currentPassageIndex = target.passageIndex;
   currentQuestionIndex = target.questionIndex;
   clearBrowserSelection();
   hideArticleToolbar();
   dom.articleBody.classList.remove("awaiting-sentence");
   renderAll();
-  if (changedPassage) dom.articleBody.scrollTop = 0;
-  saveState();
+  if (changedPassage) {
+    dom.articleBody.scrollTop = 0;
+    refreshDemonstrationAvailability();
+  }
+  if (!wasDemonstration) saveState();
 }
 
 function renderPagination() {
@@ -583,12 +826,13 @@ function renderPagination() {
 }
 
 function completeAndNext() {
+  if (demonstration) return;
   const saved = record();
   const missing = [];
   if (!saved.locatorSentence) missing.push("粗定位句");
   if (!saved.evidence.length) missing.push("文章证据");
   if (!saved.selectedAnswer) missing.push("最终选项");
-  saved.completed = true;
+  state.records[recordKey()] = { ...saved, completed: true };
   showToast(missing.length ? `已完成；可补：${missing.join("、")}` : "本题训练已完成");
   const next = nextQuestion();
   if (next) goToQuestion(next);
@@ -601,9 +845,8 @@ function completeAndNext() {
 }
 
 function applyMode() {
-  document.body.classList.toggle("blind-mode", dom.modeSelect.value === "blind");
-  document.body.classList.toggle("review-mode", dom.modeSelect.value === "review");
-  if (dom.modeSelect.value === "review") renderQuestion();
+  document.body.classList.toggle("blind-mode", !demonstration && dom.modeSelect.value === "blind");
+  document.body.classList.toggle("review-mode", !demonstration && dom.modeSelect.value === "review");
 }
 function positionToolbar(toolbar, rect, desiredWidth) {
   const width = Math.min(desiredWidth, window.innerWidth - 20);
@@ -618,7 +861,8 @@ function shorten(value) { return value.length > 54 ? `${value.slice(0, 54)}…` 
 function makeId() { return crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`; }
 
 function exportProgress() {
-  const payload = { ...state, lastQuestionKey: recordKey(), exportedAt: new Date().toISOString(), corpus: corpus.meta };
+  const lastQuestionKey = demonstration ? state.lastQuestionKey : recordKey();
+  const payload = { ...state, lastQuestionKey, exportedAt: new Date().toISOString(), corpus: corpus.meta };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -631,6 +875,7 @@ async function importProgress(event) {
   if (!file) return;
   try {
     const imported = JSON.parse(await file.text());
+    if (demonstration) return;
     if (imported.version !== 2 || !imported.records) throw new Error("请导入新版训练记录");
     state = { version: 2, records: imported.records, lastQuestionKey: imported.lastQuestionKey };
     goToQuestion(initialQuestion());

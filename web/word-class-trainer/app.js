@@ -2,14 +2,23 @@
   "use strict";
 
   const DATA = Array.isArray(window.CET4_DATA) ? window.CET4_DATA : [];
+  const ANSWER_BANK = window.CET4_CLOZE_ANSWERS || {};
   const POS = [
     { id: "noun", label: "n. 名词" },
     { id: "verb", label: "v. 动词" },
+    { id: "v-s", label: "v-s 动词三单" },
     { id: "adj", label: "adj. 形容词" },
     { id: "adv", label: "adv. 副词" },
     { id: "prep", label: "prep. 介词" },
     { id: "other", label: "其他" },
   ];
+  // Known third-person forms in the bundled word banks. Some are also plural nouns.
+  const THIRD_PERSON_FORMS = new Set(`
+    abstracts concerns constitutes contains contradicts coordinates demonstrates emerges feels
+    formats implies indicates involves matters maximizes mends offers parallels partners patterns
+    poses prescribes produces prospects pursues records reinforces rescues reverses samples
+    signals sources stacks symbolizes tends touches underlines is has does goes
+  `.trim().split(/\s+/));
   const STORAGE_PREFIX = "cet4-pos-trainer-v1:";
   const LAST_SET_KEY = "cet4-pos-trainer:last-set";
 
@@ -30,13 +39,13 @@
 
   let current = null;
   let state = null;
-  let stage = 1;
-  let sortEasyFirst = true;
+  let stage = 2;
+  let sortEasyFirst = false;
   let toastTimer = null;
   let analysis = { version: 1, sets: {} };
 
   function blankState() {
-    return { wordPos: {}, blankPos: {}, answers: {}, checkedWords: {} };
+    return { wordPos: {}, blankPos: {}, shortlists: {}, answers: {}, checkedWords: {}, checkedAnswers: {} };
   }
 
   function loadState(setId) {
@@ -91,6 +100,7 @@
     const aliases = {
       n: "noun", noun: "noun", nouns: "noun",
       v: "verb", verb: "verb", verbs: "verb",
+      "v-s": "v-s", "3sg": "v-s", "三单": "v-s",
       adj: "adj", adjective: "adj",
       adv: "adv", adverb: "adv",
       prep: "prep", preposition: "prep",
@@ -120,14 +130,32 @@
     return blanks[blank] || blanks[String(blank)] || null;
   }
 
+  function referenceAnswer(blank) {
+    const supplied = String(blankAnalysis(blank)?.answer || "").trim().toUpperCase();
+    const label = supplied || ANSWER_BANK[current.id]?.letters?.[Number(blank) - 26];
+    return current.words.some(word => word.label === label) ? label : "";
+  }
+
+  function referenceSource() {
+    const source = ANSWER_BANK[current.id]?.source;
+    return source ? `https://english-exam.lazynote.cn/cet4/sections/${source}/part3-section-a/` : "";
+  }
+
   function systemPosFor(word) {
     const preset = wordAnalysis(word);
     const tagged = normalizePosList(preset?.pos ?? preset?.partsOfSpeech);
-    return tagged.length ? tagged : word.suggestedPos;
+    const base = tagged.length ? tagged : word.suggestedPos;
+    const form = preset?.form ?? preset?.requiredForm;
+    if (normalizePos(form) === "v-s" || base.includes("v-s") ||
+        (!form && !tagged.length && THIRD_PERSON_FORMS.has(word.word.toLowerCase()))) {
+      return [...base.filter(pos => pos !== "verb" && pos !== "v-s"), "v-s"];
+    }
+    return base;
   }
 
   function expectedBlankPos(blank) {
     const preset = blankAnalysis(blank);
+    if (normalizePos(preset?.form ?? preset?.requiredForm) === "v-s") return "v-s";
     return normalizePos(preset?.pos ?? preset?.requiredPos);
   }
 
@@ -142,17 +170,35 @@
     return details.join(" · ");
   }
 
-  function effectivePosFor(word) {
-    const selected = selectedPosFor(word);
-    return selected.length ? selected : systemPosFor(word);
+  function matchesPos(actual, needed) {
+    return actual === needed || (actual === "v-s" && needed === "verb");
   }
 
   function candidatesFor(blank) {
     const needed = state.blankPos[blank];
-    const words = needed
-      ? current.words.filter((word) => effectivePosFor(word).includes(needed))
-      : current.words;
-    return words;
+    if (!needed) return current.words;
+    return current.words.filter((word) => {
+      const manual = selectedPosFor(word);
+      const tags = manual.length ? manual : systemPosFor(word);
+      return tags.some(pos => matchesPos(pos, needed)) ||
+        (needed === "v-s" && tags.includes("verb") && systemPosFor(word).includes("v-s"));
+    });
+  }
+
+  function shortlistFor(blank) {
+    const saved = state.shortlists[blank];
+    if (Array.isArray(saved)) return saved;
+    return state.answers[blank] ? [state.answers[blank]] : [];
+  }
+
+  function toggleShortlistWord(blank, label) {
+    const retained = new Set(shortlistFor(blank));
+    if (retained.has(label)) retained.delete(label);
+    else retained.add(label);
+    state.shortlists[blank] = [...retained];
+    saveState();
+    render();
+    els.task.querySelector(`[data-blank-card="${blank}"] [data-candidate-label="${label}"]`)?.focus({ preventScroll: true });
   }
 
   function progressMarkup(done, total, suffix = "") {
@@ -161,7 +207,7 @@
   }
 
   function setIntro(title, description, done, total, suffix = "") {
-    els.intro.innerHTML = `<div><p class="eyebrow">STAGE ${String(stage).padStart(2, "0")}</p><h3>${title}</h3><p>${description}</p></div>${progressMarkup(done, total, suffix)}`;
+    els.intro.innerHTML = `<div><h3>${title}</h3><p>${description}</p></div>${progressMarkup(done, total, suffix)}`;
   }
 
   function splitIntoParagraphs(text) {
@@ -223,10 +269,10 @@
 
   function renderStageOne() {
     const done = current.words.filter((word) => selectedPosFor(word).length).length;
-    setIntro("给 15 个词贴词性标签", "只判断 n.、v.、adj.、adv. 等基础词性。v-s、n-s、v-ing、v-ed 只在分析提示中出现。", done, current.words.length);
+    setIntro("给 15 个词贴词性标签", "同一个词可以有多个词性。动词的第三人称单数可标为 v-s。", done, current.words.length);
     const toolbar = document.createElement("div");
     toolbar.className = "toolbar";
-    toolbar.innerHTML = `<button class="button primary" data-action="check" type="button">检查词性</button><button class="button ghost" data-action="suggest" type="button">采用分析建议</button><button class="button lime" data-action="next" type="button">下一步：判空格</button>`;
+    toolbar.innerHTML = `<button class="button primary" data-action="check" type="button">检查词性</button><button class="button ghost" data-action="suggest" type="button">采用分析建议</button><button class="button lime" data-action="next" type="button">返回空格作答</button>`;
     const grid = document.createElement("div");
     grid.className = "word-grid";
 
@@ -259,7 +305,7 @@
         const chosen = selectedPosFor(word);
         const systemPos = systemPosFor(word);
         const preset = wordAnalysis(word);
-        const overlap = chosen.some((item) => systemPos.includes(item));
+        const overlap = chosen.some((item) => systemPos.some(pos => matchesPos(pos, item)));
         const form = preset?.form ? `；形式：${preset.form}` : "";
         feedback.textContent = overlap
           ? `与分析建议一致：${systemPos.map(posLabel).join(" / ")}${form}`
@@ -296,7 +342,7 @@
     if (index < 0) return marker;
     const left = current.content.slice(Math.max(0, index - 115), index);
     const right = current.content.slice(index + marker.length, index + marker.length + 115);
-    return `${index > 115 ? "…" : ""}${left}<mark>${marker}</mark>${right}${index + marker.length + 115 < current.content.length ? "…" : ""}`;
+    return `${index > 115 ? "…" : ""}${escapeHtml(left)}<mark>${marker}</mark>${escapeHtml(right)}${index + marker.length + 115 < current.content.length ? "…" : ""}`;
   }
 
   function blankCardBase(blank, easy = false) {
@@ -306,71 +352,12 @@
     return card;
   }
 
-  function renderStageTwo() {
-    const done = current.blanks.filter((blank) => state.blankPos[blank]).length;
-    setIntro("判断每一空需要什么词性", "先看空格前后的冠词、介词、系动词和修饰关系。选择后，系统只保留同词性的候选词。", done, current.blanks.length);
-    const list = document.createElement("div");
-    list.className = "blank-list";
-    const fallbackCount = current.words.filter((word) => !selectedPosFor(word).length).length;
-    if (fallbackCount) {
-      const note = document.createElement("p");
-      note.className = "notice";
-      note.innerHTML = `<strong>${fallbackCount} 个词尚未手动标注。</strong> 候选筛选暂用 JSON 分析或内置词形建议，回到第一步标注后会自动更新。`;
-      list.append(note);
-    }
-
-    current.blanks.forEach((blank) => {
-      const candidates = candidatesFor(blank);
-      const card = blankCardBase(blank);
-      card.innerHTML = `<div class="blank-top"><span class="blank-number">${blank}</span><span class="candidate-count">${state.blankPos[blank] ? `${posLabel(state.blankPos[blank])} · ${candidates.length} 个候选` : "请选择所需词性"}</span></div><p class="context">${contextFor(blank)}</p><div class="pos-buttons"></div><div class="candidate-pool"></div>`;
-      const posButtons = card.querySelector(".pos-buttons");
-      POS.forEach((pos) => {
-        const button = document.createElement("button");
-        button.className = `pos-chip${state.blankPos[blank] === pos.id ? " selected" : ""}`;
-        button.type = "button";
-        button.textContent = pos.label;
-        button.addEventListener("click", () => {
-          state.blankPos[blank] = state.blankPos[blank] === pos.id ? "" : pos.id;
-          if (state.answers[blank] && !candidatesFor(blank).some((word) => word.label === state.answers[blank])) delete state.answers[blank];
-          saveState();
-          render();
-        });
-        posButtons.append(button);
-      });
-      const pool = card.querySelector(".candidate-pool");
-      if (state.blankPos[blank]) {
-        candidates.forEach((word) => {
-          const chip = document.createElement("span");
-          chip.className = "candidate preview";
-          chip.textContent = `${word.label} ${word.word}`;
-          pool.append(chip);
-        });
-      }
-      const preset = blankAnalysis(blank);
-      const expected = expectedBlankPos(blank);
-      if (preset && state.blankPos[blank]) {
-        const feedback = document.createElement("p");
-        const matches = !expected || expected === state.blankPos[blank];
-        feedback.className = `analysis-feedback ${matches ? "good" : "warn"}`;
-        feedback.textContent = `${matches ? "词性判断符合分析" : "词性需要调整"}：${analysisDetail(preset) || "预设分析未提供详细说明"}`;
-        card.append(feedback);
-      }
-      list.append(card);
-    });
-    const toolbar = document.createElement("div");
-    toolbar.className = "toolbar sticky-actions";
-    toolbar.innerHTML = `<button class="button ghost" data-action="back" type="button">返回词库</button><button class="button lime" data-action="next" type="button">下一步：定答案</button>`;
-    els.task.replaceChildren(list, toolbar);
-    toolbar.querySelector('[data-action="back"]').addEventListener("click", () => setStage(1));
-    toolbar.querySelector('[data-action="next"]').addEventListener("click", () => setStage(3));
-  }
-
-  function renderStageThree() {
+  function renderBlankPractice() {
     const done = current.blanks.filter((blank) => state.answers[blank]).length;
-    setIntro("从候选最少的空开始锁定", "优先完成最确定的空；选中的词会在其他空自动标为已使用。你仍可随时修改词性或答案。", done, current.blanks.length);
+    setIntro("空格作答", "点词保留为备选，再点一次排除。最后在备选里点「定为答案」。", done, current.blanks.length);
     const toolbar = document.createElement("div");
     toolbar.className = "toolbar";
-    toolbar.innerHTML = `<button class="button ${sortEasyFirst ? "primary" : "ghost"}" data-action="sort" type="button">${sortEasyFirst ? "✓ " : ""}简单优先</button><button class="button ghost" data-action="original" type="button">按题号</button><button class="button ghost" data-action="back" type="button">修改空格词性</button>`;
+    toolbar.innerHTML = `<button class="button ${sortEasyFirst ? "primary" : "ghost"}" data-action="sort" type="button" aria-pressed="${sortEasyFirst}">简单优先</button><button class="button ${sortEasyFirst ? "ghost" : "primary"}" data-action="original" type="button" aria-pressed="${!sortEasyFirst}">按题号</button>`;
 
     const list = document.createElement("div");
     list.className = "blank-list";
@@ -380,49 +367,110 @@
 
     ordered.forEach((blank) => {
       const candidates = candidatesFor(blank);
-      const card = blankCardBase(blank, state.blankPos[blank] && candidates.length <= 4);
+      const filter = state.blankPos[blank] || "";
+      const card = blankCardBase(blank, filter && candidates.length > 0 && candidates.length <= 4);
+      const shortlist = shortlistFor(blank);
       const answerLabel = state.answers[blank];
       const answerWord = current.words.find((word) => word.label === answerLabel);
-      card.innerHTML = `<div class="blank-top"><div><span class="blank-number">${blank}</span>${state.blankPos[blank] ? `<span class="pos-badge">${escapeHtml(posLabel(state.blankPos[blank]))}</span>` : ""}</div><span class="candidate-count">${candidates.length} 个候选${answerWord ? ` · 已选 ${escapeHtml(answerWord.word)}` : ""}</span></div><p class="context">${contextFor(blank)}</p><div class="candidate-pool"></div>`;
+      card.innerHTML = `<div class="blank-top"><span class="blank-number">${blank}</span><span class="candidate-count">${candidates.length} 个候选 · 保留 ${shortlist.length} 个${answerWord ? ` · 已定 ${escapeHtml(answerWord.word)}` : ""}</span></div>
+        <p class="context">${contextFor(blank)}</p>
+        <div class="blank-filter"><span>词性筛选</span><div class="pos-buttons" role="group" aria-label="第 ${blank} 空词性筛选"></div></div>
+        <div class="candidate-pool" role="group" aria-label="第 ${blank} 空备选词"></div>`;
+      const posButtons = card.querySelector(".pos-buttons");
+      for (const pos of [{ id: "", label: "不限" }, ...POS]) {
+        const button = document.createElement("button");
+        button.className = `pos-chip${filter === pos.id ? " selected" : ""}`;
+        button.type = "button";
+        button.textContent = pos.label;
+        button.setAttribute("aria-pressed", String(filter === pos.id));
+        button.addEventListener("click", () => {
+          if (filter === pos.id) return;
+          if (pos.id) state.blankPos[blank] = pos.id;
+          else delete state.blankPos[blank];
+          saveState();
+          render();
+        });
+        posButtons.append(button);
+      }
       const pool = card.querySelector(".candidate-pool");
-      if (!state.blankPos[blank]) {
+      if (!candidates.length) {
         const note = document.createElement("p");
         note.className = "empty-note compact";
-        note.textContent = "尚未判断所需词性，当前显示全部词。建议先回第二步。";
+        note.textContent = "当前词性没有匹配词。点击「不限」可查看全部词。";
         pool.append(note);
       }
-      candidates.forEach((word) => {
+      const matching = new Set(candidates.map(word => word.label));
+      const visibleWords = current.words.filter(word =>
+        matching.has(word.label) || shortlist.includes(word.label) || word.label === answerLabel);
+      visibleWords.forEach((word) => {
         const owner = used.get(word.label);
+        const retained = shortlist.includes(word.label);
+        const usedElsewhere = owner && String(owner) !== String(blank);
         const button = document.createElement("button");
         button.type = "button";
-        button.className = `candidate${answerLabel === word.label ? " selected" : ""}${owner && String(owner) !== String(blank) ? " used" : ""}`;
+        button.dataset.candidateLabel = word.label;
+        button.className = `candidate${retained ? " shortlisted" : ""}${answerLabel === word.label ? " selected" : ""}${usedElsewhere ? " used" : ""}`;
+        button.setAttribute("aria-pressed", String(retained));
         button.textContent = `${word.label}  ${word.word}`;
-        button.title = owner && String(owner) !== String(blank) ? `已用于第 ${owner} 空；点击可移到本空` : `选择 ${word.word}`;
-        button.addEventListener("click", () => chooseAnswer(blank, word.label));
+        const action = retained ? `排除 ${word.word}` : `保留 ${word.word}`;
+        button.title = usedElsewhere ? `${action}；当前是第 ${owner} 空的答案` : action;
+        button.addEventListener("click", () => toggleShortlistWord(blank, word.label));
         pool.append(button);
       });
+      if (shortlist.length) {
+        const finalChoice = document.createElement("form");
+        finalChoice.className = "final-choice";
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", `第 ${blank} 空的最终答案`);
+        select.add(new Option("从备选中选词", ""));
+        for (const word of current.words.filter(item => shortlist.includes(item.label))) {
+          select.add(new Option(`${word.label} · ${word.word}`, word.label));
+        }
+        select.value = shortlist.length === 1 ? shortlist[0] : shortlist.includes(answerLabel) ? answerLabel : "";
+        const confirm = document.createElement("button");
+        confirm.type = "submit";
+        confirm.className = "button primary";
+        confirm.textContent = "定为答案";
+        const updateConfirm = () => { confirm.disabled = !select.value || select.value === answerLabel; };
+        updateConfirm();
+        select.addEventListener("change", updateConfirm);
+        finalChoice.addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (!confirm.disabled) chooseAnswer(blank, select.value);
+        });
+        finalChoice.append(select, confirm);
+        card.append(finalChoice);
+      }
       if (answerLabel) {
         const clear = document.createElement("button");
         clear.type = "button";
         clear.className = "clear-answer";
         clear.textContent = "清除此空答案";
         clear.addEventListener("click", () => {
+          state.shortlists[blank] = shortlistFor(blank);
           delete state.answers[blank];
+          delete state.checkedAnswers[blank];
           saveState();
           render();
         });
         card.append(clear);
       }
       const preset = blankAnalysis(blank);
-      const presetAnswer = String(preset?.answer || "").toUpperCase();
-      if (answerLabel && preset) {
+      const checked = Boolean(answerLabel && state.checkedAnswers[blank] === answerLabel);
+      const correctLabel = checked ? referenceAnswer(blank) : "";
+      if (correctLabel || (preset && (checked || filter))) {
         const feedback = document.createElement("p");
-        const correct = !presetAnswer || presetAnswer === answerLabel;
+        const expected = expectedBlankPos(blank);
+        const correct = correctLabel ? correctLabel === answerLabel : !expected || matchesPos(filter, expected);
         feedback.className = `analysis-feedback ${correct ? "good" : "warn"}`;
-        const verdict = presetAnswer
-          ? correct ? "答案符合预设分析" : `预设答案为 ${presetAnswer}`
-          : "已读取本空分析";
-        feedback.textContent = `${verdict}${analysisDetail(preset) ? `：${analysisDetail(preset)}` : ""}`;
+        if (checked) {
+          const word = current.words.find(item => item.label === correctLabel);
+          const verdict = correctLabel ? (correct ? "正确" : `参考答案 ${correctLabel} · ${word.word}`) : "已读取本空分析";
+          const detail = analysisDetail(preset);
+          feedback.textContent = detail ? `${verdict}：${detail}` : verdict;
+        } else {
+          feedback.textContent = correct ? "词性判断符合分析" : `预设词性：${posLabel(expected)}`;
+        }
         card.append(feedback);
       }
       list.append(card);
@@ -435,16 +483,31 @@
       const word = current.words.find((item) => item.label === label);
       return `${blank}${label ? `${label}(${word?.word || ""})` : "—"}`;
     }).join("  ");
-    const presetAnswerCount = current.blanks.filter((blank) => blankAnalysis(blank)?.answer).length;
-    const answerNote = presetAnswerCount
-      ? `当前 JSON 含 ${presetAnswerCount} 个预设答案，选词后会自动显示分析。`
-      : "当前分析没有预设答案；页面只整理推理结果，不伪造对错判分。";
-    sheet.innerHTML = `<h4>我的最终答案</h4><p class="answer-code">${escapeHtml(answerText)}</p><div class="toolbar"><button class="button lime" data-action="copy" type="button">复制答案</button></div><p class="answer-note">${answerNote}</p>`;
+    const verifiable = current.blanks.filter(blank => referenceAnswer(blank));
+    const submitted = verifiable.filter(blank => state.answers[blank]);
+    const checked = submitted.filter(blank => state.checkedAnswers[blank] === state.answers[blank]);
+    const correct = checked.filter(blank => state.answers[blank] === referenceAnswer(blank)).length;
+    const answerNote = verifiable.length
+      ? `本卷已收录 ${verifiable.length} 空参考答案。备选在定为答案后才计入核对。`
+      : "本卷暂无可核验的参考答案。";
+    const source = referenceSource();
+    sheet.innerHTML = `<h4>我的最终答案</h4><p class="answer-code">${escapeHtml(answerText)}</p>
+      <div class="toolbar">
+        ${verifiable.length ? `<button class="button lime" data-action="check-answers" type="button" ${submitted.length ? "" : "disabled"}>核对已答</button>` : ""}
+        <button class="button ghost" data-action="copy" type="button">复制答案</button>
+      </div>
+      ${checked.length ? `<p class="answer-score" role="status">答对 ${correct} / 已核对 ${checked.length} 空</p>` : ""}
+      <p class="answer-note">${answerNote}${source ? ` <a href="${source}" target="_blank" rel="noopener noreferrer">参考答案来源</a>` : ""}</p>`;
 
     els.task.replaceChildren(toolbar, list, sheet);
     toolbar.querySelector('[data-action="sort"]').addEventListener("click", () => { sortEasyFirst = true; render(); });
     toolbar.querySelector('[data-action="original"]').addEventListener("click", () => { sortEasyFirst = false; render(); });
-    toolbar.querySelector('[data-action="back"]').addEventListener("click", () => setStage(2));
+    sheet.querySelector('[data-action="check-answers"]')?.addEventListener("click", () => {
+      state.checkedAnswers = Object.fromEntries(submitted.map(blank => [blank, state.answers[blank]]));
+      saveState();
+      render();
+      els.task.querySelector('[data-action="check-answers"]')?.focus({ preventScroll: true });
+    });
     sheet.querySelector('[data-action="copy"]').addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(`${current.label}\n${answerText}`);
@@ -456,16 +519,16 @@
   }
 
   function chooseAnswer(blank, label) {
-    if (state.answers[blank] === label) {
-      delete state.answers[blank];
-    } else {
-      const oldBlank = Object.keys(state.answers).find((key) => state.answers[key] === label);
-      if (oldBlank && String(oldBlank) !== String(blank)) {
-        delete state.answers[oldBlank];
-        showToast(`${label} 已从第 ${oldBlank} 空移到第 ${blank} 空`);
-      }
-      state.answers[blank] = label;
+    if (state.answers[blank] === label || !shortlistFor(blank).includes(label)) return;
+    const oldBlank = Object.keys(state.answers).find((key) => state.answers[key] === label);
+    if (oldBlank && String(oldBlank) !== String(blank)) {
+      state.shortlists[oldBlank] = shortlistFor(oldBlank);
+      delete state.answers[oldBlank];
+      delete state.checkedAnswers[oldBlank];
+      showToast(`${label} 已从第 ${oldBlank} 空移到第 ${blank} 空`);
     }
+    state.answers[blank] = label;
+    delete state.checkedAnswers[blank];
     saveState();
     render();
   }
@@ -474,8 +537,7 @@
     renderPassage();
     document.querySelectorAll(".stage-tab").forEach((button) => button.classList.toggle("active", Number(button.dataset.stage) === stage));
     if (stage === 1) renderStageOne();
-    if (stage === 2) renderStageTwo();
-    if (stage === 3) renderStageThree();
+    else renderBlankPractice();
   }
 
   function setStage(next) {
@@ -490,7 +552,7 @@
     state = loadState(current.id);
     localStorage.setItem(LAST_SET_KEY, current.id);
     els.select.value = current.id;
-    stage = 1;
+    stage = 2;
     render();
   }
 
@@ -547,7 +609,7 @@
       if (!window.confirm(`确定清空“${current.label}”的全部训练记录吗？`)) return;
       localStorage.removeItem(STORAGE_PREFIX + current.id);
       state = blankState();
-      stage = 1;
+      stage = 2;
       render();
       showToast("本卷训练记录已清空");
     });

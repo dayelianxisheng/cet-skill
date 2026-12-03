@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="CET-4 选词填空三阶段词性训练：判词性、筛候选、定答案。">
+  <meta name="description" content="CET-4 选词填空，支持词性筛选、多选备选和确认答案。">
   <title>CET-4 词性筛选训练</title>
-  <link rel="stylesheet" href="styles.css?v=standalone-roulette-20261128">
+  <link rel="stylesheet" href="styles.css?v=verified-answer-bank">
 </head>
 <body>
   <header class="topbar">
@@ -31,24 +31,22 @@
   <main>
     <section class="hero">
       <div>
-        <p class="eyebrow">WORD CLASS FIRST</p>
-        <h1>先判词性，<br>再把 15 个词缩成答案。</h1>
-        <p class="hero-copy">覆盖本地题库全部 <strong id="setCount">42</strong> 套选词填空。每一空都按“句法位置 → 同词性候选 → 语义搭配”完成。</p>
+        <p class="eyebrow">BANKED CLOZE</p>
+        <h1>四级选词填空</h1>
+        <p class="hero-copy">本地题库共 <strong id="setCount">42</strong> 套。每空可保留多个备选，再逐个排除。</p>
       </div>
       <div class="hero-card" aria-label="学习方法">
         <span class="card-index">方法</span>
         <ol>
-          <li><b>标词库</b><span>判断每个单词的词性</span></li>
-          <li><b>判空格</b><span>看前后结构，确定所需词性</span></li>
-          <li><b>锁答案</b><span>从候选最少的空开始排除</span></li>
+          <li><b>空格作答</b><span>可选词性筛选，先留备选，再定答案</span></li>
+          <li><b>词库词性</b><span>按需标注 15 个备选词，可标动词三单</span></li>
         </ol>
       </div>
     </section>
 
-    <nav class="stage-tabs" aria-label="训练阶段">
-      <button class="stage-tab active" data-stage="1" type="button"><span>01</span>词库词性</button>
-      <button class="stage-tab" data-stage="2" type="button"><span>02</span>空格词性</button>
-      <button class="stage-tab" data-stage="3" type="button"><span>03</span>最终选词</button>
+    <nav class="stage-tabs" aria-label="训练视图">
+      <button class="stage-tab active" data-stage="2" type="button">空格作答</button>
+      <button class="stage-tab" data-stage="1" type="button">词库词性</button>
     </nav>
 
     <section class="workspace">
@@ -85,7 +83,8 @@
     </article>
   </template>
 
-  <script src="dataset.js"></script>
-  <script src="app.js?v=standalone-roulette-20261128"></script>
+  <script src="dataset.js?v=verified-answer-bank"></script>
+  <script src="answer-bank.js"></script>
+  <script src="app.js?v=verified-answer-bank"></script>
 </body>
 </html>

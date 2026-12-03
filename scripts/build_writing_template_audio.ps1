@@ -19,7 +19,7 @@ const unique = [...new Set(sentences.flatMap(text => [
   text.replace(/\[[^\]]+\]/g, "xx"),
 ]).map(text => text.replace(/\s+/g, " ").trim()))];
 console.log(JSON.stringify(unique));
-'@ | node - (Join-Path $trainer 'app.js') | ConvertFrom-Json
+'@ | node - (Join-Path $trainer 'writing-data.js') | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or -not $clips) { throw 'Could not read template sentences.' }
 
 $voice = New-Object -ComObject SAPI.SpVoice

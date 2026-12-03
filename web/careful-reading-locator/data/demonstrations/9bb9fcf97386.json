@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "passageId": "9bb9fcf97386",
+  "questions": {
+    "1366": {
+      "stem": ["reason", "saying “busy”"],
+      "locator": { "paragraph": 1, "text": "saying \"busy\"" },
+      "evidence": [
+        { "paragraph": 1, "text": "supposed to say" },
+        { "paragraph": 1, "text": "people who get promoted say" }
+      ],
+      "optionMarks": {
+        "A": ["follows", "successful people’s example"],
+        "B": ["proud"],
+        "D": ["busyness ensures accomplishments"]
+      },
+      "answer": "A",
+      "matches": [
+        {"source":"people who get promoted say","option":"successful people’s example"}
+      ],
+      "notes": [
+        "用 `saying “busy”` 扫原文。`reason` 提醒你找说这话的原因。",
+        "P1 首句命中 `saying “busy”`。往下找 `because`，再读紧接着的 `That’s what`。",
+        "看到 `promoted` 就读到句尾。主语是 `people who get promoted`，谓语是 `say`。把这个谓语接回作者的 `supposed to say`。",
+        "B 的 `proud` 出现在段尾的问句里。D 说 `ensures accomplishments`，用原文的 `doesn’t drive better results` 就能排掉。"
+      ]
+    },
+    "1367": {
+      "stem": ["Why", "busy people", "high status"],
+      "locator": { "paragraph": 2, "text": "busy people are perceived to be of high status" },
+      "evidence": [
+        { "paragraph": 2, "text": "In other words" },
+        { "paragraph": 2, "text": "opportunity for success" },
+        { "paragraph": 2, "text": "based on hard work" }
+      ],
+      "optionMarks": {
+        "A": ["Our status", "social mobility"],
+        "B": ["hard work", "leads to success"]
+      },
+      "answer": "B",
+      "matches": [
+        {"source":"based on hard work","option":"hard work"},
+        {"source":"opportunity for success","option":"leads to success"}
+      ],
+      "notes": [
+        "同时划 `busy people` 和 `high status`。`Why` 要往下找解释。",
+        "P2 两个词同句出现。读到 `social mobility` 后，跟下一句的 `In other words`。",
+        "跟着 `In other words`，抓 `opportunity for success` 和 `based on hard work`。两个短语都在 `we believe` 的范围里。",
+        "B 把 `hard work` 和 `success` 接在了一起。A 虽有 `social mobility`，判断的对象变成了 `Our status`。"
+      ]
+    },
+    "1368": {
+      "stem": ["culture of busyness", "recent study"],
+      "locator": { "paragraph": 3, "text": "According to a recent study" },
+      "evidence": [
+        { "paragraph": 3, "text": "one in five" },
+        { "paragraph": 3, "text": "highly engaged employees" },
+        { "paragraph": 3, "text": "is at risk of burnout" }
+      ],
+      "optionMarks": {
+        "B": ["20%", "appear always busy"],
+        "D": ["does much harm", "well-being"]
+      },
+      "answer": "D",
+      "matches": [
+        {"source":"at risk of burnout","option":"does much harm"}
+      ],
+      "notes": [
+        "`culture of busyness` 是主题。用更具体的 `recent study` 找句子。",
+        "P3 命中 `recent study`。从逗号以后开始读研究结果。",
+        "看到 `one in five` 往右读到谓语 `is at risk of burnout`。认识 `at risk of`，再看 `burnout` 后的括注就够。",
+        "B 的 `20%` 只对上数字。用研究句的 `is at risk of burnout` 核对 B 的 `appear always busy`，这两个结果对不上。"
+      ]
+    },
+    "1369": {
+      "stem": ["limited access", "sound like"],
+      "locator": { "paragraph": 4, "text": "I have limited access to email" },
+      "evidence": [
+        { "paragraph": 4, "text": "held against your will" },
+        { "paragraph": 4, "text": "from working" },
+        { "paragraph": 4, "text": "as opposed to" },
+        { "paragraph": 4, "text": "making the most of your time off" }
+      ],
+      "optionMarks": {
+        "B": ["opposed to", "work culture"],
+        "C": ["forced by circumstances", "stop working"],
+        "D": ["enjoying", "time off work"]
+      },
+      "answer": "C",
+      "matches": [
+        {"source":"held against your will","option":"forced by circumstances"},
+        {"source":"from working","option":"stop working"}
+      ],
+      "notes": [
+        "`limited access` 在引号里，可以直接扫。定位后找 `sound like` 的后半句。",
+        "P4 命中完整引语。跟到 `sound like`，看它接的内容。",
+        "先抓 `held … from working`，意思是被拦着不能工作。中间的 `against your will` 表示你自己不愿意这样。`as opposed to` 后面的 `making the most of your time off` 是用来对比的另一种情况。",
+        "选 C。`forced by circumstances` 对应身不由己，`stop working` 对应不能工作。B 的 `is opposed to` 是「反对」。原文用的是 `as opposed to`，意思是「而非」，连接的是被迫不能工作和好好休假两种情况。"
+      ]
+    },
+    "1370": {
+      "stem": ["Why", "Out of Office", "Email Generator"],
+      "locator": { "paragraph": 5, "text": "Out of Office Email Generator" },
+      "evidence": [
+        { "paragraph": 5, "text": "won't be checking email" },
+        { "paragraph": 5, "text": "until you're back" },
+        { "paragraph": 5, "text": "Leaders" },
+        { "paragraph": 5, "text": "take time off" },
+        { "paragraph": 5, "text": "encourage employees" },
+        { "paragraph": 5, "text": "do the same" }
+      ],
+      "optionMarks": {
+        "A": ["less time"],
+        "B": ["employees", "employers", "have time off"]
+      },
+      "answer": "B",
+      "matches": [
+        {"source":"take time off","option":"have time off"}
+      ],
+      "notes": [
+        "扫工具名。`Why` 提醒你找工具要实现的事。",
+        "P5 首句找到工具名就往下读一句，从 `You can` 开始抓使用效果。",
+        "把 `won’t be checking email` 和 `until you’re back` 连读。再扫段尾 `Leaders` 和 `employees` 都指向的 `take time off`。",
+        "A 的 `less time` 改了程度。对上 `won’t … until` 以后，再用 `take time off` 和段尾的两类人选 B。"
+      ]
+    }
+  }
+}
